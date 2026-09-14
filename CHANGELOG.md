@@ -2,6 +2,34 @@
 
 本文件记录 workspace 内的变化。正式版版本号只在"实验被验证并移植回 src/ 后"才前进。
 
+## 2026-09-13（V0.5.2 · Phase 3 确定性子集落地）
+
+chatgpt 代 Ivan 给出 Phase 3 方向（**Public Projection**：Notion 为真相源，`data/public/*.json` 为公开投影，
+站点只读公开投影）。本轮**只做技术上完全确定、不依赖外部数据**的子集；不动 runtime 主干、不引入新数据层、
+不重新设计信息架构。基线 `main` 仍保留可回滚。
+
+- **P1 全局字号 +3–4px**：≤12px 字面字号统一 +3px；补一刀把 <10px 的残留全部抬到 10px
+  （含 `.think-question .q-en` 的 `clamp(8px,…)`→`clamp(11px,…)`）。回应 Ivan「字太小」。
+- **P2 首页视差抖动修复（RELATE hover 卡顿）**：原监听挂在 `portraitSignals` 上，hover RELATE（锁定/私密）
+  会重置/抖动其他跟随鼠标的信号；改为挂在 `portraitStage` 上，用 `requestAnimationFrame` + lerp 平滑，
+  RELATE 的 `pointerleave` 不再触发重置（`probe-parallax.js` 已证明：RELATE hover → 平滑 transform，
+  舞台离开平滑归零）。
+- **P3 BODY 档案返回栈**：新增 `consumeBack()` + `baBackLabel()`，档案钻取（年→月→日）的返回键回到
+  **上一层**而非直接回 PORTRAIT；`[data-go]` 仅对 `data-go="portrait"` 的返回键消费 `consumeBack`，
+  切到其他场景仍正常离开 BODY；ESC 也逐级回退。修复 Ivan 反馈「从钻取返回直接跳回本体」的 bug。
+- **P4 FEEDBACK 从 THINK 概念图剥离 → 全局工具**：移除 THINK 的 `反馈` 概念节点（cn6）及其关系边；
+  右下角新增常驻 `utility-feedback` 按钮 + 折叠面板，全站任意场景可呼出（原 THINK 只剩 5 个概念节点）。
+- **P5 MAKE GitHub 链接**：新增 `MAKE_LINKS` 数据字段（life / linmiu / tarotai / knowledge / photography），
+  `url` 为空则不渲染（避免死链）；待 Ivan 提供真实仓库地址后填充。
+
+**验证**：几何回归 `qa-051.js all` 跑批中（详见 `docs/REGRESSION.md` 末次结果）。
+零 `feedback:` 概念键残留、`consumeBack`/`bodyBack`/`utilityFeedback`/`MAKE_LINKS` 均已落地。
+
+**未做（本阶段明确推迟，依赖外部数据 / Notion）**：
+THINK 五域动态模型星图重设计、BODY 四分支（体态/力量/外观/此刻）与逐日指标 schema、
+PLAY 七类（GAMES/MUSIC/SCENT/CHARACTERS/VISUAL/BOOKS/FILM）数据接入、
+Notion → `data/public/*.json` 投影与隐私治理、真实数据替换 DEMO。
+
 ## 2026-09-13（事故与恢复 · git 历史重建）
 
 - **事故**：本轮 V0.5.1 收尾时，一次重建分支的操作（中断的 `rm -rf .git`）导致本地 git 历史全部丢失。

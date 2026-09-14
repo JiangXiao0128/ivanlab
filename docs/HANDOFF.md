@@ -1,7 +1,11 @@
 # HANDOFF — 交接文档
 
-> **接手的人只需要读这一份。** 最后更新：2026-09-13，V0.5.1 Release Polish 完成于分支
+> **接手的人只需要读这一份。** 最后更新：2026-09-13，V0.5.2（Phase 3 确定性子集）叠加于分支
 > `release/v0.5.1-polish`（**尚未合并进 main，尚未宣布可发布**）。
+>
+> ⚠️ **Phase 3 大方向（chatgpt 代 Ivan 提出）**：Public Projection —— Notion 为唯一真相源，
+> `data/public/*.json` 为对外公开投影，站点只读投影、绝不直连 Notion。隐私治理是 Phase 3 的核心约束。
+> 本轮 V0.5.2 只落地「不依赖外部数据、技术上完全确定」的子集；其余见 §9。
 >
 > ⚠️ **git 事故留档**：本轮收尾时本地 `.git` 目录在一次重建操作中被清空（命令中断所致），
 > 原 commit `c9914d1` 历史不可恢复；已用冻结的 RC `experiments/integrated/index.html`
@@ -143,3 +147,27 @@ BODY/MAKE [0,.25,.5,.75,1]。触控板惯性参数（阈值/anim 时长）**待 
 - 不为版本号前进；不破坏稳定基线；实验与正式版隔离。
 - 每个实验阶段先 GRILL 自我拷问，修完前三项再谈合并；比正式版差就不合并。
 - HANDOFF.md 实时更新——明天的人只读这一份就能接手。
+
+## 9. Phase 3 状态（V0.5.2 已落地 + 待办）
+
+### 9.1 V0.5.2 已落地（确定性子集，不依赖外部数据）
+- **全局字号 +3–4px**（可读性，回应「字太小」）。
+- **首页视差平滑化**：RELATE hover 不再重置/抖动其他跟随信号（rAF + lerp）。
+- **BODY 档案返回栈**：年→月→日逐级回退，最后一层才关档案；切场景正常离开 BODY。
+- **FEEDBACK 全局化**：从 THINK 概念图剥离为右下角常驻工具（THINK 剩 5 节点）。
+- **MAKE GitHub 链接字段化**：`MAKE_LINKS`，空 url 不渲染死链（地址待 Ivan 提供）。
+
+### 9.2 明确推迟（依赖 Notion / 外部数据 / 重设计）
+- **THINK 五域动态模型星图**：主星「关系为什么会失衡」可点进五域动态模型
+  （物质承载/内在联结/外在感知/时空陪伴/成长协同，五角星布局，非等权雷达）。
+- **BODY 四分支**：体态 PHYSIQUE / 力量 STRENGTH / 外观 APPEARANCE / 此刻 NOW；
+  PHYSIQUE 逐月曲线（体重/BMI/体脂/皮下脂肪/内脏脂肪等级/肥胖度/肌肉量/骨骼肌/蛋白质/
+  体水分/骨量/去脂体重/基础代谢/燃脂心率区间/体年龄），年→月→日钻取修正返回栈；
+  数据源 Apple Health + 薄荷健康。
+- **PLAY 七类数据化**：GAMES（横向牌阵，按游玩时长排序）/ MUSIC（CD/半盘播放器）/
+  SCENT（气味轮）/ CHARACTERS / VISUAL / BOOKS（替换 Nostalgia）/ FILM；数据来自 Notion。
+- **Notion → `data/public/*.json` 投影管线 + 隐私治理**：站点只读公开投影，不直连 Notion。
+
+### 9.3 关键约束
+- 隐私第一：RELATE（私密）与任何未授权数据绝不上公开投影；Phase 3 = Public Projection，不是全量公开。
+- 数据接入前，BODY/PLAY/MAKE 相关内容仍为 DEMO 占位，结构已预留（MAKE_LINKS、BODY 钻取、PLAY curio）。
