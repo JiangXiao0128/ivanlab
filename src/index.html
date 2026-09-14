@@ -1,11 +1,10 @@
 <!doctype html>
-<!-- INTEGRATED RELEASE CANDIDATE：已于 2026-09-13 通过全部 QA 并晋升为 src/index.html（V0.5）。本文件冻结为 RC 记录，不再演进。 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#090d12" />
-<title>Ivan Lab — INTEGRATED RELEASE CANDIDATE · staging（验证通过后晋升 src，勿外链）</title>
+<title>Ivan Lab — 交互式数字肖像 V0.5.1</title>
 <meta name="description" content="Ivan Lab — 长安 / Ivan 的交互式数字肖像。" />
 <style>
 :root{
@@ -176,10 +175,6 @@ body[data-scene="make"][data-make-kind="image"] .world-object .wo-axis{top:66%;b
 .cn1{left:16vw;top:24vh}.cn2{right:14vw;top:25vh}.cn3{left:25vw;bottom:20vh}.cn4{right:25vw;bottom:19vh}.cn5{left:48%;top:19vh}.cn6{left:48%;bottom:12vh}
 .idea-svg{position:absolute;inset:0;width:100%;height:100%;z-index:12;overflow:visible;pointer-events:none}
 .idea-svg path{fill:none;stroke:rgba(194,211,221,.19);stroke-width:1;stroke-dasharray:5 8;vector-effect:non-scaling-stroke}
-.think-focus{position:absolute;left:var(--pad);bottom:11vh;z-index:18;width:min(42vw,580px);opacity:0;transform:translateY(24px);pointer-events:none}
-.think-focus .tf-index{font:500 7px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:#71808a}
-.think-focus h3{margin:12px 0 15px;font:400 clamp(34px,5vw,76px)/.9 var(--serif);letter-spacing:-.05em}
-.think-focus p{margin:0;max-width:560px;font-size:12px;line-height:1.72;color:#aeb9c0}
 .think-annotation{position:absolute;right:var(--pad);bottom:12vh;z-index:18;width:min(29vw,380px);text-align:right;opacity:.18;font:500 7px/1.65 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#788791}
 .think-cursor{position:absolute;left:50%;top:50%;z-index:17;width:8px;height:8px;border:1px solid rgba(228,238,244,.52);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 14px rgba(255,255,255,.015)}
 
@@ -187,7 +182,6 @@ body[data-scene="make"][data-make-kind="image"] .world-object .wo-axis{top:66%;b
 .concept-node:hover,.concept-node.is-locked{color:#eef4f7;border-top-color:rgba(224,235,241,.62);z-index:4}
 .concept-space.has-lock .concept-node:not(.is-locked){opacity:.12!important;filter:blur(3px)!important}
 .think-pin.concept-engaged .idea-svg path{stroke:rgba(205,222,232,.55);stroke-width:1.35}
-.think-focus.manual{opacity:1!important;transform:none!important}
 .debug-hud{display:none;position:fixed;right:12px;bottom:12px;z-index:9999;min-width:142px;padding:9px 10px;border:1px solid rgba(220,232,239,.18);background:rgba(8,12,16,.82);backdrop-filter:blur(10px);font:500 6px/1.65 var(--mono);letter-spacing:.10em;color:#9baab4;pointer-events:none}
 .debug-hud b{color:#e0e8ed;font-weight:500}.debug-hud .off{opacity:.35}.debug-mode .debug-hud{display:block}
 
@@ -259,7 +253,7 @@ body[data-scene="make"][data-make-kind="image"] .world-object .wo-axis{top:66%;b
   .portrait-title{font-size:17vw;top:46%}.portrait-thesis{left:11vw;top:64%;max-width:63vw}.signal strong{font-size:5vw}.signal[data-scene="make"]{left:8vw;top:16vh}.signal[data-scene="body"]{left:62vw;top:17vh}.signal[data-scene="think"]{left:65vw;top:40vh}.signal[data-scene="play"]{left:8vw;bottom:18vh}.signal[data-scene="trace"]{right:8vw;bottom:24vh}.relate-lock{right:6vw;top:28vh;width:90px;height:90px}.pf-c{display:none}
   body[data-scene="portrait"] .world-object{left:62vw;top:23vh;width:34vw;height:42vh}
   .scene-head{width:55vw}.scene-index{top:78px}.body-head{width:45vw}.body-figure{left:12vw;width:36vw}.body-metrics{width:40vw}.body-chapter{width:38vw}
-  .think-question{width:90vw}.cn1{left:8vw}.cn2{right:8vw}.cn3{left:12vw}.cn4{right:12vw}.think-focus{width:56vw}
+  .think-question{width:90vw}.cn1{left:8vw}.cn2{right:8vw}.cn3{left:12vw}.cn4{right:12vw}
   .make-copy{width:52vw}.make-stage{width:36vw}.make-strip{gap:5px}.make-strip button{font-size:5.5px}
   .play-intro{width:48vw}.curio-games{left:68vw}.curio-character{left:38vw}.curio-camera{left:12vw}.curio-music{left:44vw}.curio-nostalgia{right:20vw}.focus-copy{left:49%;width:47vw}
   .trace-head{width:46vw}.trace-event{width:34vw}
@@ -297,7 +291,6 @@ body[data-scene="make"][data-make-kind="image"] .world-object .wo-axis{top:66%;b
 .concept-space.has-lock .concept-node:not(.is-locked){opacity:.06!important;filter:blur(3px)!important}
 .think-pin.concept-engaged .idea-svg path{stroke:rgba(205,222,232,.55);stroke-width:1.35}
 .think-pin.concept-locked .think-question{opacity:.05!important}
-.think-pin.concept-locked .think-focus{opacity:.04!important}
 .think-pin.concept-locked .think-annotation{opacity:.05!important}
 .think-focus-center{position:absolute;left:50%;top:56%;z-index:19;width:min(46vw,660px);transform:translate(-50%,-46%) translateY(28px);text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .75s var(--ease-out)}
 .think-pin.concept-locked .think-focus-center{opacity:1;transform:translate(-50%,-46%) translateY(0)}
@@ -553,6 +546,40 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
 @media(max-width:900px){.ba-report{grid-template-columns:1fr}}
 
 
+/* ====== V0.5.1 RELEASE POLISH: THINK 三态导演 / 碰撞安全 / 移动端 PLAY / 低风险收尾 ====== */
+/* THINK: 每一刻只有一个主角 —— QUESTION / CONSTELLATION / FOCUS */
+.think-pin.st-question .topic-field{opacity:0!important}
+.think-pin.st-constellation .think-question{opacity:.26!important;transform:translate(-50%,calc(-58%)) scale(.82)!important;filter:blur(1.4px)}
+.think-pin.st-constellation .topic-field{opacity:.5}
+.think-pin.st-focus .think-question{opacity:0!important}
+.think-pin.st-focus .topic-field{opacity:.04!important;pointer-events:none!important}
+.think-pin.st-focus .topic-node{opacity:0!important}
+.think-pin.st-focus .concept-node:not(.is-locked):not(.is-neighbor){opacity:.08!important;filter:blur(3px)!important}
+.think-pin.st-focus .idea-svg{opacity:.16}
+.think-pin:not(.concept-locked) .think-focus-center{opacity:0!important;pointer-events:none!important}
+.concept-node{transition:opacity .45s ease,filter .45s ease,border-color .35s ease,color .35s ease,transform .5s cubic-bezier(.16,1,.3,1),translate .35s ease}
+/* topic 主题 = 背景纹理，不是按钮 */
+.topic-node strong{font-size:clamp(15px,1.55vw,25px)!important;color:#c6d1d8;opacity:.92}
+.topic-node i{border-style:dashed;box-shadow:none!important;opacity:.72}
+.topic-node:hover strong{color:#fff}
+/* RELATE: 明确表现为刻意锁定，而非渲染残影 */
+.relate-lock{border-color:rgba(229,238,244,.3)!important;background:rgba(255,255,255,.022)}
+.relate-lock::after{content:"LOCKED · 暂不公开";position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;font:500 6px/1 var(--mono);letter-spacing:.16em;color:#93a0a9}
+.relate-lock b{color:#e2eaf0}
+.relate-lock span{color:#97a4ae}
+/* 首页微文字：不叠印（pf-b 与 privacy-mark 原同位，上移让位） */
+.pf-b{bottom:44px!important}
+/* PLAY: 561–900px 牌位重排（此前该区间沿用旧散点导致越界） */
+@media(min-width:561px) and (max-width:900px){
+  .curio-field .curio-games{left:6vw;top:50vh}
+  .curio-field .curio-music{left:18vw;top:40vh}
+  .curio-field .curio-scent{left:30vw;top:34vh}
+  .curio-field .curio-character{left:43vw;top:32vh}
+  .curio-field .curio-camera{left:55vw;top:34vh}
+  .curio-field .curio-nostalgia{left:67vw;top:40vh}
+  .curio-field .curio-film{left:79vw;top:50vh}
+}
+.privacy-mark{bottom:15px;line-height:1.6;max-width:min(52vw,560px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.transition-ghost{display:none}.scene{filter:none}.world-object{transition:none!important}}
 </style>
 </head>
@@ -639,7 +666,6 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
           <button class="concept-node cn6" data-concept="feedback" aria-pressed="false"><strong>反馈</strong><span>FEEDBACK</span></button>
         </div>
         <div class="think-cursor" id="thinkCursor"></div>
-        <article class="think-focus" id="thinkFocus"><div class="tf-index">WORKING MODEL / RESEARCH IN PROGRESS</div><h3 id="thinkFocusTitle">亲密关系五域动态模型</h3><p id="thinkFocusText">一个持续演化中的关系研究与理论建构项目。公开层呈现问题、结构、修订与待验证部分，不把视觉完成度包装成已经充分验证的科学结论。</p><span class="en-line">MODEL / QUESTIONS / LIMITATIONS / REVISION</span></article>
         <article class="think-focus-center" id="thinkFocusCenter" aria-live="polite"><div class="tf-index" id="tfcIndex">CONCEPT / LOCKED</div><h3 id="tfcTitle"></h3><p id="tfcText"></p><span class="en-line" id="tfcEn"></span></article>
         <div class="think-annotation" id="thinkAnnotation">问题不是文章入口。<br>文字、节点、关系线和未完成观点本身就是场景对象。<br><br>WORDS ARE SPATIAL OBJECTS.<br>IDEAS ASSEMBLE, BREAK, REFORM.</div>
       </div>
@@ -814,6 +840,7 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
     ghostFrom(source,scene);from.classList.add('leaving');body.dataset.scene=scene;setMeta(scene);to.classList.add('active');
     const scroller=to.querySelector('.scene-scroll');if(scroller)scroller.scrollTop=0;if(DEBUG){['body','think','make','trace'].forEach(k=>debugProgress(k,debugVals[k]??0))}
     if(scene==='make')setMakePhase(0,true);
+    if(scene==='think'){try{thinkUpdate()}catch(e){}}
     if(!fromHistory){try{history.pushState({scene},'',scene==='portrait'?'#':'#'+scene)}catch{}}
     await new Promise(r=>setTimeout(r,reduce?15:740));
     from.classList.remove('active','leaving');transitioning=false;if(pendingScene){const n=pendingScene;pendingScene=null;go(n.scene,n.source,n.fromHistory)}
@@ -904,11 +931,16 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
   snapify(bodyScroll,[0,.25,.5,.75,1],e=>!!e.target.closest('.body-archive'));
 
   /* THINK (EXP-THINK-01): question -> terms -> relations -> working model. */
-  const thinkScroll=document.getElementById('thinkScroll'),thinkQuestion=document.getElementById('thinkQuestion'),thinkFocus=document.getElementById('thinkFocus'),thinkFocusTitle=document.getElementById('thinkFocusTitle'),thinkFocusText=document.getElementById('thinkFocusText'),conceptSpace=document.getElementById('conceptSpace'),conceptNodes=[...document.querySelectorAll('.concept-node')],ideaPath=document.getElementById('ideaPath'),thinkCursor=document.getElementById('thinkCursor');
+  const thinkScroll=document.getElementById('thinkScroll'),thinkQuestion=document.getElementById('thinkQuestion'),conceptSpace=document.getElementById('conceptSpace'),conceptNodes=[...document.querySelectorAll('.concept-node')],ideaPath=document.getElementById('ideaPath'),thinkCursor=document.getElementById('thinkCursor');
   const pathLen=ideaPath.getTotalLength();ideaPath.style.strokeDasharray=pathLen;ideaPath.style.strokeDashoffset=pathLen;
   function thinkUpdate(){
     const p=scrollProgress(thinkScroll);debugProgress('think',p);
-    const qFade=Math.max(0,1-Math.max(0,p-.08)/.14);thinkQuestion.style.opacity=qFade;thinkQuestion.style.transform=`translate(-50%,calc(-52% + ${p*-46}px)) scale(${1-p*.12})`;
+    const qFade=Math.max(0,1-Math.max(0,p-.08)/.14);thinkQuestion.style.opacity=qFade;
+    const _st=lockedConcept?'focus':(p>=.2?'constellation':'question');
+    thinkPin.classList.toggle('st-question',_st==='question');
+    thinkPin.classList.toggle('st-constellation',_st==='constellation');
+    thinkPin.classList.toggle('st-focus',_st==='focus');
+    if(_st!=='focus')thinkPin.classList.remove('concept-locked');thinkQuestion.style.transform=`translate(-50%,calc(-52% + ${p*-46}px)) scale(${1-p*.12})`;
     /* topic constellation: assemble at snap-stop 1, recede when concepts take over */
     const tA=Math.max(0,Math.min(1,(p-.13)/.13)),tDim=Math.max(0,Math.min(1,(p-.42)/.08));
     topicField.style.opacity=(tA*(1-tDim*.94)).toFixed(3);
@@ -917,7 +949,7 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
     const assemble=Math.max(0,Math.min(1,(p-.4)/.09));
     conceptNodes.forEach((n,i)=>{if(n.classList.contains('is-hover')||n.classList.contains('is-locked')||n.classList.contains('is-neighbor'))return;const local=Math.max(0,Math.min(1,(assemble*1.25)-i*.055));n.style.opacity=local*.94;n.style.transform=`translate3d(${(1-local)*(i%2?46:-46)}px,${(1-local)*(i<3?-34:34)}px,${-150+local*150}px) scale(${.82+local*.18})`;n.style.filter=`blur(${(1-local)*4}px)`;n.style.pointerEvents=local>.22?'auto':'none'});
     const line=Math.max(0,Math.min(1,(p-.58)/.15));ideaPath.style.strokeDashoffset=pathLen*(1-line);
-    const focus=Math.max(0,Math.min(1,(p-.8)/.16));thinkFocus.style.opacity=focus;thinkFocus.style.transform=`translateY(${(1-focus)*26}px)`;
+    
     const x=50+Math.sin(p*5.4)*19,y=50+Math.cos(p*4.3)*13;thinkCursor.style.left=x+'%';thinkCursor.style.top=y+'%';
     if(p>.9){document.getElementById('thinkQZh').textContent='一个观点什么时候值得被相信？';document.getElementById('thinkQEn').textContent='WHEN DOES AN IDEA DESERVE BELIEF?'}else{document.getElementById('thinkQZh').textContent='关系为什么会失衡？';document.getElementById('thinkQEn').textContent='HOW DOES A RELATIONSHIP LOSE BALANCE?'}
   }
@@ -929,7 +961,7 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
     power:{title:'权力',text:'权力来自资源、退出能力、信息、依赖与定义关系规则的能力；它往往比表面冲突更早影响平衡。',en:'POWER SHAPES WHO CAN DEFINE THE TERMS OF THE RELATIONSHIP.'},
     feedback:{title:'反馈',text:'反馈决定系统能否自我修正。问题未必来自一次偏差，而可能来自偏差发生后始终没有形成有效修正。',en:'FEEDBACK DETERMINES WHETHER THE SYSTEM CAN CORRECT ITSELF.'}
   };
-  const thinkPin=thinkScroll.querySelector('.think-pin'),thinkFocusEn=thinkFocus.querySelector('.en-line'),relSvg=document.getElementById('relSvg'),relLabels=document.getElementById('relLabels'),tfcIndex=document.getElementById('tfcIndex'),tfcTitle=document.getElementById('tfcTitle'),tfcText=document.getElementById('tfcText'),tfcEn=document.getElementById('tfcEn');
+  const thinkPin=thinkScroll.querySelector('.think-pin'),relSvg=document.getElementById('relSvg'),relLabels=document.getElementById('relLabels'),tfcIndex=document.getElementById('tfcIndex'),tfcTitle=document.getElementById('tfcTitle'),tfcText=document.getElementById('tfcText'),tfcEn=document.getElementById('tfcEn');
   const THINK_DEFAULT={title:'亲密关系五域动态模型',text:'一个持续演化中的关系研究与理论建构项目。公开层呈现问题、结构、修订与待验证部分，不把视觉完成度包装成已经充分验证的科学结论。',en:'MODEL / QUESTIONS / LIMITATIONS / REVISION'};
   /* relations: [a, b, zh, en] — 边只存在于真正互相约束的概念之间 */
   const THINK_EDGES=[
@@ -985,15 +1017,34 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
     const note=THINK_NOTES[node.dataset.concept];
     tfcIndex.textContent=`CONCEPT / ${note.title} · LOCKED`;tfcTitle.textContent=note.title;tfcText.textContent=note.text;tfcEn.textContent=note.en;
     thinkPin.classList.add('concept-locked');
-    refreshGraph();thinkUpdate();
+    refreshGraph();thinkUpdate();avoidCollisions();
   }
   function unlockConcept(){
     if(!lockedConcept)return;
     lockedConcept.classList.remove('is-locked');lockedConcept.setAttribute('aria-pressed','false');lockedConcept=null;
     thinkPin.classList.remove('concept-locked');
-    /* BUG-T1 修复：解锁必须完整恢复默认工作模型文案 */
-    thinkFocusTitle.textContent=THINK_DEFAULT.title;thinkFocusText.textContent=THINK_DEFAULT.text;thinkFocusEn.textContent=THINK_DEFAULT.en;
-    refreshGraph();thinkUpdate();
+    refreshGraph();thinkUpdate();avoidCollisions();
+  }
+  function avoidCollisions(){
+    if(!conceptNodes.length)return;
+    const lock=document.querySelector('.concept-node.is-locked');
+    const guards=[];
+    const fc=document.querySelector('.think-focus-center');
+    if(fc&&+getComputedStyle(fc).opacity>.25)guards.push(fc.getBoundingClientRect());
+    const q=document.getElementById('thinkQuestion');
+    if(q&&+getComputedStyle(q).opacity>.4)guards.push(q.getBoundingClientRect());
+    const idx=document.querySelector('#scene-think .scene-index');
+    if(idx)guards.push(idx.getBoundingClientRect());
+    conceptNodes.forEach(n=>{
+      if(n===lock){n.style.translate='';return}
+      const b=n.getBoundingClientRect();let dy=0;
+      guards.forEach(g=>{
+        const ox=Math.min(b.right,g.right)-Math.max(b.left,g.left);
+        const oy=Math.min(b.bottom,g.bottom)-Math.max(b.top,g.top);
+        if(ox>0&&oy>0){const up=(b.top+b.height/2)<(g.top+g.height/2);dy=up?Math.min(dy,-(oy+18)):Math.max(dy,oy+18)}
+      });
+      n.style.translate='0px '+Math.round(dy)+'px';
+    });
   }
   escHandlers.push(()=>{if(lockedConcept){unlockConcept();return true}return false});
   /* EXP-THINK-02: topic constellation + starfield + wheel snap */
@@ -1026,6 +1077,7 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
     node.addEventListener('click',e=>{e.stopPropagation();lockConcept(node)});
   });
   document.addEventListener('click',e=>{if(lockedConcept&&!e.target.closest('.concept-node'))unlockConcept()});
+  const _tu=thinkUpdate;thinkUpdate=function(){_tu.apply(null,arguments);try{avoidCollisions()}catch(e){}};
   thinkScroll.addEventListener('scroll',thinkUpdate,{passive:true});thinkUpdate();
 
   /* MAKE (EXP-MAKE-01): one persistent set of stage objects reorganizes per artifact. */
@@ -1087,6 +1139,7 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
     makeOutline.innerHTML='<div class="mk-ol-title">OUTLINE / '+a.name+'</div>'+a.outline.map((o,i)=>'<div class="mk-ol-row"><i>'+String(i+1).padStart(2,'0')+'</i><b>'+o[0]+'</b><span>'+o[1]+'</span></div>').join('')+ext;
   }
   makeOutlineBtn.addEventListener('click',()=>{const open=makeOutline.classList.toggle('open');makeOutlineBtn.classList.toggle('open',open);makeOutline.setAttribute('aria-hidden',String(!open));if(open)renderOutline()});
+  escHandlers.push(()=>{if(makeOutline.classList.contains('open')){makeOutline.classList.remove('open');makeOutlineBtn.classList.remove('open');makeOutline.setAttribute('aria-hidden','true');return true}return false});
   makeOutline.addEventListener('click',e=>{const x=e.target.closest('[data-external]');if(x){e.preventDefault();e.stopPropagation();const s=x.querySelector('span b');if(s)s.textContent='子站点制作中 · 外链接入后此入口直达';}});
   /* F1: wheel snap — one notch, one artifact */
   snapify(makeScroll,[0,.25,.5,.75,1]);
@@ -1096,7 +1149,7 @@ body[data-body-archive="on"] .body-archive{opacity:1;visibility:visible;pointer-
   /* EXP-PLAY-02: arcana numerals as real child nodes (pseudo-elements clash with legacy decorations) */
   document.querySelectorAll('.curio').forEach(c=>{const s=document.createElement('span');s.className='arcana';s.textContent=c.dataset.arcana||'';c.appendChild(s)});
   if(matchMedia('(pointer:fine)').matches&&!reduce){curioField.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;document.querySelectorAll('.curio').forEach(c=>{const d=Number(c.dataset.depth||1);c.style.translate=`${x*23*d}px ${y*17*d}px`})});curioField.addEventListener('pointerleave',()=>document.querySelectorAll('.curio').forEach(c=>c.style.translate=''))}
-  async function openInterest(curio){if(focusedCurio)return;focusedCurio=curio;const key=curio.dataset.interest,d=CANON.interests[key],r=curio.getBoundingClientRect();document.getElementById('focusIndex').textContent=d.index;document.getElementById('focusTitle').textContent=d.title;document.getElementById('focusText').textContent=d.text;document.getElementById('focusEn').textContent=d.en;gamesCollection.classList.toggle('show',key==='games');focusClone=curio.cloneNode(true);focusClone.classList.add('focus-object');focusClone.style.translate='';Object.assign(focusClone.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0'});document.body.appendChild(focusClone);curio.style.visibility='hidden';interestFocus.classList.add('open');interestFocus.setAttribute('aria-hidden','false');const tw=Math.min(innerWidth*.28,330),th=Math.min(innerHeight*.48,440),tl=Math.max(24,innerWidth*.13),tt=(innerHeight-th)/2;if(!reduce)await Promise.race([focusClone.animate([{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',transform:getComputedStyle(curio).transform,opacity:1},{left:tl+'px',top:tt+'px',width:tw+'px',height:th+'px',transform:'none',opacity:.92}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}).finished,new Promise(_r=>setTimeout(_r,750))]);else Object.assign(focusClone.style,{left:tl+'px',top:tt+'px',width:tw+'px',height:th+'px'})}
+  async function openInterest(curio){if(focusedCurio)return;focusedCurio=curio;const key=curio.dataset.interest,d=CANON.interests[key],r=curio.getBoundingClientRect();document.getElementById('focusIndex').textContent=d.index;document.getElementById('focusTitle').textContent=d.title;document.getElementById('focusText').textContent=d.text;document.getElementById('focusEn').textContent=d.en;gamesCollection.classList.toggle('show',key==='games');focusClone=curio.cloneNode(true);focusClone.classList.add('focus-object');focusClone.style.translate='';Object.assign(focusClone.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0'});document.body.appendChild(focusClone);curio.style.visibility='hidden';interestFocus.classList.add('open');interestFocus.setAttribute('aria-hidden','false');const _narrow=innerWidth<=560;const tw=_narrow?Math.min(innerWidth*.44,168):Math.min(innerWidth*.28,330),th=_narrow?Math.min(innerHeight*.26,230):Math.min(innerHeight*.48,440),tl=_narrow?Math.round((innerWidth-tw)/2):Math.max(24,innerWidth*.13),tt=_narrow?Math.max(80,Math.round(innerHeight*.085)):Math.round((innerHeight-th)/2);if(!reduce)await Promise.race([focusClone.animate([{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',transform:getComputedStyle(curio).transform,opacity:1},{left:tl+'px',top:tt+'px',width:tw+'px',height:th+'px',transform:'none',opacity:.92}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}).finished,new Promise(_r=>setTimeout(_r,750))]);else Object.assign(focusClone.style,{left:tl+'px',top:tt+'px',width:tw+'px',height:th+'px'})}
   async function closeInterest(immediate=false){const c=focusedCurio,cl=focusClone;focusedCurio=null;focusClone=null;if(!c)return;interestFocus.classList.remove('open');interestFocus.setAttribute('aria-hidden','true');if(!cl||immediate||reduce){if(cl)cl.remove();c.style.visibility='';return}const r=c.getBoundingClientRect(),fr=cl.getBoundingClientRect();try{await Promise.race([cl.animate([{left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px',opacity:.92},{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:.55}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}).finished,new Promise(_r=>setTimeout(_r,650))])}catch(err){}cl.remove();c.style.visibility=''}
   document.querySelectorAll('.curio').forEach(c=>c.addEventListener('click',()=>openInterest(c)));focusClose.addEventListener('click',()=>closeInterest());interestFocus.addEventListener('click',e=>{if(e.target===interestFocus)closeInterest()});escHandlers.push(()=>{if(focusedCurio){closeInterest();return true}return false});
 
