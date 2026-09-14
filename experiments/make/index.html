@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#090d12" />
+<title>Ivan Lab — MAKE EXPERIMENT (EXP-MAKE-01/02) · base V0.4.1</title>
+<meta name="description" content="Ivan Lab — 长安 / Ivan 的交互式数字肖像。" />
+<style>
+:root{
+  --bg:#090d12;
+  --bg-deep:#06090d;
+  --panel:#10161d;
+  --ink:#edf2f5;
+  --ink-soft:#b7c1c8;
+  --muted:#7d8a94;
+  --faint:#4e5a63;
+  --line:rgba(229,238,244,.15);
+  --line-soft:rgba(229,238,244,.075);
+  --blue:#90aabc;
+  --blue-dim:#5f7483;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,"Times New Roman",serif;
+  --sans:Inter,"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --pad:clamp(20px,4.2vw,68px);
+  --ease:cubic-bezier(.2,.72,.2,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;background:var(--bg);overflow:hidden}
+body{margin:0;color:var(--ink);font-family:var(--sans);background:var(--bg);text-rendering:geometricPrecision}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+::selection{background:#dce6ec;color:#0a0e12}
+
+/* ---- one visual universe ---- */
+.grain,.scanlines,.ambient,.depth-grid{position:fixed;inset:0;pointer-events:none}
+.ambient{z-index:0;overflow:hidden;background:
+  radial-gradient(ellipse at 68% 36%,rgba(112,139,158,.13),transparent 34%),
+  radial-gradient(ellipse at 18% 82%,rgba(95,108,116,.075),transparent 32%),
+  linear-gradient(135deg,#090d12 0%,#0b1016 48%,#070a0e 100%);
+  transition:background 1.1s var(--ease),filter 1.1s var(--ease)}
+.ambient::before,.ambient::after{content:"";position:absolute;border:1px solid var(--line-soft);border-radius:50%;transition:transform 1.2s var(--ease-out),opacity 1s ease}
+.ambient::before{width:67vw;aspect-ratio:1;right:-26vw;top:-20vh;opacity:.62}
+.ambient::after{width:31vw;aspect-ratio:1;left:-10vw;bottom:-16vh;border-style:dashed;opacity:.32}
+.depth-grid{z-index:1;opacity:.13;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:9vw 9vw;mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 76%,transparent 100%);transform:perspective(900px) rotateX(67deg) translateY(38vh) scale(1.5);transform-origin:center}
+.grain{z-index:990;opacity:.13;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.36'/%3E%3C/svg%3E")}
+.scanlines{z-index:989;opacity:.055;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(255,255,255,.042) 4px)}
+
+body[data-scene="body"] .ambient{background:radial-gradient(ellipse at 38% 48%,rgba(144,155,163,.115),transparent 34%),linear-gradient(135deg,#0b0f14,#070b0f 72%)}
+body[data-scene="think"] .ambient{background:radial-gradient(ellipse at 53% 42%,rgba(108,138,157,.11),transparent 31%),linear-gradient(145deg,#080d12,#0c1117 55%,#070a0e)}
+body[data-scene="make"] .ambient{background:radial-gradient(circle at 72% 48%,rgba(108,135,155,.13),transparent 28%),linear-gradient(135deg,#090e14,#070b10)}
+body[data-scene="play"] .ambient{background:radial-gradient(ellipse at 52% 64%,rgba(104,124,139,.15),transparent 38%),linear-gradient(150deg,#080b0f,#0c1116 62%,#070a0d)}
+body[data-scene="trace"] .ambient{background:radial-gradient(ellipse at 50% 47%,rgba(121,143,156,.095),transparent 38%),linear-gradient(140deg,#080c11,#0b1016)}
+
+/* ---- bilingual language ---- */
+.zh{display:block}
+.en{display:block;margin-top:.5em;font:500 .62em/1.45 var(--mono);letter-spacing:.145em;text-transform:uppercase;color:var(--muted)}
+.en-line{display:block;margin-top:7px;font:500 8px/1.45 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.kicker{font:500 8px/1.5 var(--mono);letter-spacing:.19em;text-transform:uppercase;color:var(--muted)}
+
+/* ---- persistent chrome + shared world object ---- */
+.world-brand{position:fixed;left:var(--pad);top:18px;z-index:90;font:600 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#fff;mix-blend-mode:difference;pointer-events:none;opacity:0;transform:translateY(-10px);transition:opacity .6s ease,transform .8s var(--ease-out)}
+body:not([data-scene="portrait"]) .world-brand{opacity:1;transform:none}
+.world-meta{position:fixed;right:var(--pad);top:18px;z-index:90;text-align:right;font:500 8px/1.65 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);mix-blend-mode:difference}
+.world-meta b{color:#fff;font-weight:500}
+.privacy-mark{position:fixed;left:var(--pad);bottom:17px;z-index:90;font:500 7px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);mix-blend-mode:difference}
+
+.world-object{position:fixed;z-index:3;left:61vw;top:19vh;width:min(30vw,430px);height:min(56vh,590px);pointer-events:none;border:1px solid rgba(226,236,242,.18);background:rgba(255,255,255,.012);overflow:hidden;transform:rotate(3deg);transform-origin:center;transition:left 1.05s var(--ease-out),top 1.05s var(--ease-out),width 1.05s var(--ease-out),height 1.05s var(--ease-out),border-radius 1.05s var(--ease-out),clip-path 1.05s var(--ease-out),transform 1.05s var(--ease-out),opacity .8s ease,background .8s ease,border-color .8s ease,filter .8s ease}
+.world-object .wo-inner{position:absolute;inset:10%;border:1px solid var(--line-soft);transition:inset .95s var(--ease-out),border-radius .95s var(--ease-out),transform .95s var(--ease-out),opacity .65s ease}
+.world-object .wo-axis{position:absolute;left:12%;right:12%;top:50%;height:1px;background:var(--line);box-shadow:0 -45px 0 var(--line-soft),0 45px 0 var(--line-soft);transition:all .95s var(--ease-out)}
+.world-object .wo-node{position:absolute;width:5px;height:5px;border-radius:50%;background:#c6d3db;opacity:0;transition:opacity .5s ease,transform .9s var(--ease-out)}
+.world-object .n1{left:21%;top:28%}.world-object .n2{right:24%;top:33%}.world-object .n3{left:34%;bottom:24%}.world-object .n4{right:20%;bottom:19%}
+
+body[data-scene="portrait"] .world-object{opacity:.32}
+body[data-scene="body"] .world-object{left:16vw;top:20vh;width:min(33vw,430px);height:min(64vh,650px);border-radius:46% 46% 39% 39%/19% 19% 53% 53%;clip-path:inset(0 round 46% 46% 39% 39%/19% 19% 53% 53%);transform:rotate(0);opacity:.4}
+body[data-scene="body"] .world-object .wo-inner{inset:17%;border-radius:50%}
+body[data-scene="think"] .world-object{left:63vw;top:26vh;width:220px;height:220px;border-radius:50%;transform:rotate(0);opacity:.33;background:rgba(113,140,158,.025)}
+body[data-scene="think"] .world-object .wo-inner{inset:32%;border-radius:50%}
+body[data-scene="think"] .world-object .wo-axis{left:50%;right:auto;top:50%;width:1px;height:1px;box-shadow:none;background:transparent}
+body[data-scene="think"] .world-object .wo-node{opacity:.55}
+body[data-scene="make"] .world-object{left:66vw;top:20vh;width:min(29vw,420px);height:min(58vh,610px);transform:rotate(-2deg);opacity:.62}
+body[data-scene="play"] .world-object{left:72vw;top:17vh;width:150px;height:225px;transform:perspective(900px) rotateY(-18deg) rotateZ(5deg);opacity:.26;background:linear-gradient(145deg,rgba(77,91,102,.42),rgba(19,25,31,.25) 62%,rgba(112,131,145,.36))}
+body[data-scene="trace"] .world-object{left:50%;top:11vh;width:1px;height:78vh;border:0;background:rgba(221,233,240,.20);transform:none;opacity:.62;overflow:visible}
+body[data-scene="trace"] .world-object .wo-inner,body[data-scene="trace"] .world-object .wo-axis,body[data-scene="trace"] .world-object .wo-node{display:none}
+
+/* MAKE phase morphs are part of the same persistent object */
+body[data-scene="make"][data-make-kind="archive"] .world-object{border-radius:0;clip-path:none}
+body[data-scene="make"][data-make-kind="archive"] .world-object .wo-inner{inset:10%;border-radius:0}
+body[data-scene="make"][data-make-kind="core"] .world-object{left:68vw;top:30vh;width:185px;height:185px;border-radius:50%;transform:none}
+body[data-scene="make"][data-make-kind="core"] .world-object .wo-inner{inset:28%;border-radius:50%}
+body[data-scene="make"][data-make-kind="core"] .world-object .wo-axis{background:transparent;box-shadow:none}
+body[data-scene="make"][data-make-kind="core"] .world-object .wo-node{opacity:.7}
+body[data-scene="make"][data-make-kind="card"] .world-object{left:66vw;top:18vh;width:220px;height:350px;border-radius:2px;transform:rotate(4deg);background:rgba(16,21,27,.88)}
+body[data-scene="make"][data-make-kind="card"] .world-object .wo-inner{inset:9%;border-radius:0}
+body[data-scene="make"][data-make-kind="graph"] .world-object{left:62vw;top:22vh;width:min(34vw,470px);height:min(54vh,560px);transform:rotate(-4deg);background:rgba(14,20,26,.66)}
+body[data-scene="make"][data-make-kind="graph"] .world-object .wo-node{opacity:.6}
+body[data-scene="make"][data-make-kind="image"] .world-object{left:61vw;top:19vh;width:min(37vw,560px);height:min(55vh,560px);clip-path:polygon(0 7%,100% 0,94% 100%,6% 94%);transform:rotate(-2deg);background:linear-gradient(145deg,rgba(126,139,147,.18),rgba(34,43,50,.22) 58%,rgba(167,177,181,.10))}
+body[data-scene="make"][data-make-kind="image"] .world-object .wo-inner{inset:7%;border-radius:0}
+body[data-scene="make"][data-make-kind="image"] .world-object .wo-axis{top:66%;box-shadow:0 -82px 0 var(--line-soft),0 51px 0 var(--line-soft)}
+
+/* ---- stage & state machine ---- */
+.stage{position:fixed;inset:0;z-index:5;perspective:1300px}
+.scene{position:absolute;inset:0;visibility:hidden;opacity:0;pointer-events:none;transform:translateZ(-180px) scale(.965);filter:blur(10px);transition:opacity .68s var(--ease),transform .9s var(--ease-out),filter .68s ease,visibility 0s linear .92s}
+.scene.active{visibility:visible;opacity:1;pointer-events:auto;transform:none;filter:none;transition-delay:0s}
+.scene.leaving{visibility:visible;opacity:0;pointer-events:none;transform:translateZ(-300px) scale(.94);filter:blur(14px)}
+.scene-scroll{position:absolute;inset:0;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.scene-scroll::-webkit-scrollbar{display:none}
+.scene-back{position:absolute;left:var(--pad);top:52px;z-index:45;color:var(--muted);display:flex;align-items:center;gap:12px;font:500 8px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.scene-back::before{content:"";display:block;width:26px;height:1px;background:currentColor;transition:width .3s var(--ease-out)}
+.scene-back:hover::before{width:42px}
+.scene-back .en-back{opacity:.65;font-size:6px;letter-spacing:.16em}
+.scene-head{position:absolute;left:var(--pad);top:clamp(105px,14vh,150px);z-index:20;width:min(43vw,620px)}
+.scene-head h2{margin:16px 0 18px;font:400 clamp(58px,9vw,148px)/.82 var(--serif);letter-spacing:-.065em}
+.scene-head p{margin:0;max-width:540px;font-size:clamp(13px,1.05vw,17px);line-height:1.72;color:var(--ink-soft)}
+.scene-index{position:absolute;right:var(--pad);top:clamp(76px,10vh,110px);z-index:22;text-align:right}
+.scene-index b{display:block;font:400 clamp(30px,4.2vw,66px)/.9 var(--serif);letter-spacing:-.04em}
+.scene-index span{display:block;margin-top:8px;font:500 7px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+/* ---- PORTRAIT / home ---- */
+.portrait-stage{position:absolute;inset:0;overflow:hidden}
+.portrait-title{position:absolute;left:var(--pad);top:50%;transform:translateY(-58%);z-index:10;margin:0;font:400 clamp(78px,14.2vw,228px)/.72 var(--serif);letter-spacing:-.08em;pointer-events:none}
+.portrait-title span{display:block}
+.portrait-title em{display:block;margin-left:clamp(42px,16.5vw,280px);font-style:italic;color:#c9d6de}
+.portrait-thesis{position:absolute;left:clamp(70px,17vw,292px);top:68%;z-index:18;max-width:580px;font-size:clamp(13px,1.12vw,18px);line-height:1.72;color:#b3bec5}
+.portrait-thesis .en-line{max-width:470px;margin-top:11px}
+.portrait-signals{position:absolute;inset:0;z-index:16}
+.signal{position:absolute;text-align:left;color:#e4ebef;min-width:135px;transform-style:preserve-3d;transition:filter .4s ease,opacity .4s ease}
+.signal::before{content:"";position:absolute;left:-17px;top:9px;width:7px;height:7px;border:1px solid rgba(216,229,237,.48);border-radius:50%;transition:transform .4s var(--ease-out),background .35s ease}
+.signal::after{content:"";position:absolute;left:-10px;top:12px;width:var(--ray,110px);height:1px;background:linear-gradient(90deg,rgba(218,230,238,.24),transparent);transform-origin:left;transform:rotate(var(--rr,0deg));z-index:-1}
+.signal:hover::before{transform:scale(1.7);background:rgba(210,226,235,.16)}
+.signal strong{display:block;font:400 clamp(29px,3.25vw,54px)/.92 var(--serif);letter-spacing:-.04em}
+.signal small{display:block;margin-top:8px;font:500 7px/1.5 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#73828d;max-width:190px}
+.signal[data-scene="body"]{left:57vw;top:18vh;--ray:150px;--rr:13deg}
+.signal[data-scene="think"]{left:73vw;top:42vh;--ray:120px;--rr:162deg}
+.signal[data-scene="make"]{left:8vw;top:19vh;--ray:180px;--rr:5deg}
+.signal[data-scene="play"]{left:9vw;bottom:17vh;--ray:150px;--rr:-19deg}
+.signal[data-scene="trace"]{right:8vw;bottom:18vh;--ray:130px;--rr:205deg}
+.portrait-fragment{position:absolute;z-index:12;color:#8c99a2;font:500 7px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.pf-a{right:var(--pad);top:19vh;text-align:right}.pf-b{left:var(--pad);bottom:17px}.pf-c{right:18vw;top:72%;writing-mode:vertical-rl}
+.relate-lock{position:absolute;z-index:17;right:12vw;top:21vh;width:122px;height:122px;border:1px solid var(--line-soft);border-radius:50%;display:grid;place-items:center;text-align:center;color:#697782;opacity:.36;cursor:not-allowed;transform:translateZ(-70px)}
+.relate-lock::before{content:"";position:absolute;width:1px;height:72px;background:linear-gradient(transparent,var(--line),transparent);left:50%;top:-58px}
+.relate-lock b{display:block;font:400 16px/1 var(--serif);letter-spacing:.02em}.relate-lock span{display:block;margin-top:7px;font:500 6px/1.45 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+.portrait-core{position:absolute;left:50%;top:50%;width:18px;height:18px;border:1px solid rgba(223,234,241,.38);border-radius:50%;transform:translate(-50%,-50%);opacity:.72;box-shadow:0 0 0 28px rgba(255,255,255,.012),0 0 0 76px rgba(255,255,255,.008);pointer-events:none}
+
+/* ---- BODY: film, not dashboard ---- */
+.body-track{height:420vh}
+.body-pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.body-head{position:absolute;left:var(--pad);top:clamp(106px,14vh,148px);z-index:20;width:min(37vw,520px)}
+.body-head h2{margin:14px 0 15px;font:400 clamp(60px,9.4vw,150px)/.82 var(--serif);letter-spacing:-.065em}
+.body-head p{margin:0;font-size:clamp(13px,1vw,16px);line-height:1.7;color:var(--ink-soft)}
+.body-year{position:absolute;z-index:7;left:49%;top:50%;transform:translate(-50%,-54%);font:400 clamp(130px,25vw,430px)/.7 var(--serif);letter-spacing:-.09em;color:rgba(224,233,238,.055);white-space:nowrap;pointer-events:none}
+.body-figure{position:absolute;left:17vw;top:19vh;width:min(31vw,420px);height:65vh;z-index:9;transition:transform .1s linear}
+.body-outline{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:320px;height:61vh;border:1px solid rgba(224,234,240,.33);border-radius:46% 46% 39% 39%/19% 19% 53% 53%;box-shadow:inset 0 0 90px rgba(178,197,209,.018);transition:border-radius .5s var(--ease)}
+.body-outline::before,.body-outline::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:1px solid rgba(222,233,239,.12);border-radius:50%}
+.body-outline::before{width:28%;aspect-ratio:1;top:-13%}.body-outline::after{width:76%;height:1px;top:46%;border:0;background:rgba(222,233,239,.10)}
+.body-playhead{position:absolute;left:50%;top:7%;bottom:7%;width:1px;background:linear-gradient(transparent,rgba(224,234,240,.18) 15%,rgba(224,234,240,.18) 85%,transparent)}
+.body-playhead::after{content:"";position:absolute;left:-4px;top:var(--body-progress,0%);width:9px;height:9px;border:1px solid rgba(222,234,241,.72);border-radius:50%;background:#0b1015;transform:translateY(-50%)}
+.body-metrics{position:absolute;right:var(--pad);bottom:14vh;z-index:18;width:min(34vw,470px)}
+.metric-film{display:grid;grid-template-columns:1fr auto;align-items:end;padding:13px 0;border-top:1px solid var(--line-soft)}
+.metric-film label{font-size:11px;color:#a9b5bc}.metric-film label .en-line{font-size:6px;margin-top:5px}.metric-film b{font:400 clamp(38px,5vw,78px)/.78 var(--serif);letter-spacing:-.05em}.metric-film b small{font:500 7px/1 var(--mono);letter-spacing:.1em;color:var(--muted);margin-left:5px}
+.body-chapter{position:absolute;right:var(--pad);top:19vh;z-index:20;width:min(33vw,450px);text-align:right}
+.body-chapter b{display:block;font:400 clamp(28px,4vw,62px)/.92 var(--serif);letter-spacing:-.04em}.body-chapter p{margin:13px 0 0;font-size:12px;line-height:1.6;color:#aab6bd}.body-chapter .en-line{font-size:7px}
+.demo-stamp{position:absolute;right:var(--pad);bottom:66px;z-index:20;font:500 7px/1.5 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#71808a;text-align:right}
+
+/* ---- THINK: thought happening in space ---- */
+.think-track{height:520vh}
+.think-pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.think-question{position:absolute;left:50%;top:50%;z-index:13;width:min(82vw,1180px);transform:translate(-50%,-52%);text-align:center;transition:opacity .35s ease}
+.think-question .q-zh{display:block;font:400 clamp(48px,7.7vw,126px)/.9 var(--serif);letter-spacing:-.055em}
+.think-question .q-en{display:block;margin-top:18px;font:500 clamp(8px,.82vw,12px)/1.5 var(--mono);letter-spacing:.19em;text-transform:uppercase;color:#70808b}
+.concept-space{position:absolute;inset:0;z-index:14;pointer-events:auto;transform-style:preserve-3d}
+.concept-node{position:absolute;min-width:94px;padding:10px 12px;border:0;border-top:1px solid rgba(224,235,241,.20);background:transparent;text-align:left;color:#c7d1d7;opacity:0;transform:translate3d(0,0,-160px) scale(.85);transition:opacity .45s ease,filter .45s ease,border-color .35s ease,color .35s ease;cursor:pointer;pointer-events:auto;transform-style:preserve-3d}
+.concept-node strong{display:block;font:400 clamp(18px,2.2vw,34px)/1 var(--serif)}
+.concept-node span{display:block;margin-top:6px;font:500 6px/1.3 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#677782}
+.cn1{left:16vw;top:24vh}.cn2{right:14vw;top:25vh}.cn3{left:25vw;bottom:20vh}.cn4{right:25vw;bottom:19vh}.cn5{left:48%;top:19vh}.cn6{left:48%;bottom:12vh}
+.idea-svg{position:absolute;inset:0;width:100%;height:100%;z-index:12;overflow:visible;pointer-events:none}
+.idea-svg path{fill:none;stroke:rgba(194,211,221,.19);stroke-width:1;stroke-dasharray:5 8;vector-effect:non-scaling-stroke}
+.think-focus{position:absolute;left:var(--pad);bottom:11vh;z-index:18;width:min(42vw,580px);opacity:0;transform:translateY(24px);pointer-events:none}
+.think-focus .tf-index{font:500 7px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:#71808a}
+.think-focus h3{margin:12px 0 15px;font:400 clamp(34px,5vw,76px)/.9 var(--serif);letter-spacing:-.05em}
+.think-focus p{margin:0;max-width:560px;font-size:12px;line-height:1.72;color:#aeb9c0}
+.think-annotation{position:absolute;right:var(--pad);bottom:12vh;z-index:18;width:min(29vw,380px);text-align:right;opacity:.18;font:500 7px/1.65 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#788791}
+.think-cursor{position:absolute;left:50%;top:50%;z-index:17;width:8px;height:8px;border:1px solid rgba(228,238,244,.52);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 14px rgba(255,255,255,.015)}
+
+
+.concept-node:hover,.concept-node.is-locked{color:#eef4f7;border-top-color:rgba(224,235,241,.62);z-index:4}
+.concept-space.has-lock .concept-node:not(.is-locked){opacity:.12!important;filter:blur(3px)!important}
+.think-pin.concept-engaged .idea-svg path{stroke:rgba(205,222,232,.55);stroke-width:1.35}
+.think-focus.manual{opacity:1!important;transform:none!important}
+.debug-hud{display:none;position:fixed;right:12px;bottom:12px;z-index:9999;min-width:142px;padding:9px 10px;border:1px solid rgba(220,232,239,.18);background:rgba(8,12,16,.82);backdrop-filter:blur(10px);font:500 6px/1.65 var(--mono);letter-spacing:.10em;color:#9baab4;pointer-events:none}
+.debug-hud b{color:#e0e8ed;font-weight:500}.debug-hud .off{opacity:.35}.debug-mode .debug-hud{display:block}
+
+/* ---- MAKE: canonical artifacts projected as a film ---- */
+.make-track{height:520vh}
+.make-pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.make-copy{position:absolute;left:var(--pad);top:clamp(120px,16vh,168px);z-index:20;width:min(45vw,650px)}
+.make-copy .make-index{font:500 8px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:#75848f}
+.make-copy h2{margin:15px 0 19px;font:400 clamp(56px,8.8vw,142px)/.82 var(--serif);letter-spacing:-.062em}
+.make-copy p{margin:0;max-width:590px;font-size:clamp(13px,1.02vw,16px);line-height:1.72;color:#aeb9c0}
+.make-flow{margin-top:23px;display:flex;align-items:center;gap:12px;font:500 7px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#6f7e88}.make-flow i{display:block;width:28px;height:1px;background:var(--line)}
+.make-stage{position:absolute;right:var(--pad);top:16vh;width:min(39vw,580px);height:68vh;z-index:12;transform-style:preserve-3d}
+.make-fragment{position:absolute;border:1px solid var(--line-soft);background:rgba(13,18,24,.48);transition:transform .1s linear,opacity .45s ease}.mf-a{left:0;top:12%;width:45%;height:28%;transform:rotate(-3deg)}.mf-b{right:3%;top:38%;width:51%;height:33%;transform:rotate(3deg)}.mf-c{left:17%;bottom:3%;width:38%;height:22%;transform:rotate(-1deg)}
+.make-fragment::after{content:"";position:absolute;left:10%;right:10%;top:20%;height:1px;background:var(--line-soft);box-shadow:0 19px 0 var(--line-soft),0 38px 0 var(--line-soft)}
+.make-strip{position:absolute;left:var(--pad);right:var(--pad);bottom:38px;z-index:22;display:flex;gap:8px;align-items:flex-end}
+.make-strip button{position:relative;flex:1;text-align:left;padding-top:11px;border-top:1px solid var(--line-soft);font:500 6px/1.45 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:#62717b;transition:color .3s ease,border-color .3s ease,transform .3s ease}.make-strip button.active{color:#d8e1e6;border-color:#9cabb5;transform:translateY(-3px)}.make-strip button span{display:block;margin-top:5px;font-size:5px;color:#5c6972}
+.make-more{position:absolute;right:var(--pad);bottom:76px;z-index:22;font:500 6px/1.5 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#687680;text-align:right}
+
+/* ---- MAKE EXPERIMENT (EXP-MAKE-01): persistent stage objects, real object continuity ---- */
+.mk-stage-tag{position:absolute;left:2%;top:-9%;z-index:14;font:500 7px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7c8b95}
+.mk-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.mk-lines line{stroke:rgba(205,222,232,.30);stroke-width:1;vector-effect:non-scaling-stroke}
+.mk-rec,.mk-core,.mk-card,.mk-photo{position:absolute;border:1px solid var(--line-soft);background:rgba(13,18,24,.55);transition:left .95s var(--ease-out),top .95s var(--ease-out),width .95s var(--ease-out),height .95s var(--ease-out),transform .95s var(--ease-out),opacity .7s ease,border-radius .95s var(--ease-out),background .7s ease,border-color .7s ease}
+.mk-rec b,.mk-core b,.mk-card b,.mk-photo b{position:absolute;left:8px;bottom:6px;right:8px;font:500 6px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8c9aa4;white-space:nowrap;overflow:hidden}
+.mk-photo b{color:#dfe7ec;background:rgba(8,12,16,.5);padding:3px 5px;left:10px;bottom:10px;right:auto}
+.mk-rec i{position:absolute;left:9%;right:9%;top:26%;height:1px;background:var(--line-soft);box-shadow:0 9px 0 var(--line-soft);transition:opacity .4s ease}
+/* P0 / base — LifeArchive: scattered fragments become an organized ledger */
+.mk-rec{left:4%;border-radius:0;background:rgba(15,21,27,.72)}
+.mk-rec[data-el="r1"]{top:5%;width:42%;height:13%}
+.mk-rec[data-el="r2"]{top:22%;width:36%;height:13%}
+.mk-rec[data-el="r3"]{top:39%;width:42%;height:13%}
+.mk-rec[data-el="r4"]{top:56%;width:38%;height:13%}
+.mk-rec[data-el="r5"]{top:73%;width:42%;height:13%}
+.make-stage::before{content:"";position:absolute;left:1.5%;top:3%;bottom:3%;width:1px;background:var(--line);transition:opacity .6s ease;z-index:1}
+.mk-core{left:1.5%;top:48%;width:9px;height:9px;border:0;border-radius:50%;background:#c6d3db;transform:translate(-50%,-50%);opacity:.9}
+.mk-core b{left:12px;bottom:-2px}
+.mk-card{left:58%;top:30%;width:26%;height:36%;opacity:0;transform:scale(.7) rotate(6deg);border-radius:3px}
+.mk-card em{position:absolute;inset:0;display:grid;place-items:center;font:400 64px/1 var(--serif);color:rgba(224,231,233,.72);opacity:0;transition:opacity .5s ease}
+.mk-card::before{content:"";position:absolute;inset:9%;border:1px solid rgba(215,221,222,.18);opacity:0;transition:opacity .5s ease}
+.mk-card::after{content:"";position:absolute;left:8%;right:24%;top:22%;height:1px;background:var(--line-soft);box-shadow:0 10px 0 var(--line-soft),0 20px 0 var(--line-soft);opacity:0;transition:opacity .5s ease}
+.mk-photo{left:56%;top:24%;width:40%;height:44%;opacity:.05;transform:rotate(3deg);clip-path:polygon(0 6%,100% 0,95% 100%,4% 92%);background:linear-gradient(145deg,rgba(126,139,147,.30),rgba(34,43,50,.35) 58%,rgba(167,177,181,.16))}
+/* P1 — Linmiu Core: records fold into memory/context nodes orbiting the core */
+body[data-make-phase="1"] .mk-rec{width:13%;height:12%;border-radius:50%;background:rgba(13,18,24,.4)}
+body[data-make-phase="1"] .mk-rec i{opacity:0}
+body[data-make-phase="1"] .mk-rec[data-el="r1"]{left:8%;top:10%}
+body[data-make-phase="1"] .mk-rec[data-el="r2"]{left:66%;top:6%}
+body[data-make-phase="1"] .mk-rec[data-el="r3"]{left:4%;top:62%}
+body[data-make-phase="1"] .mk-rec[data-el="r4"]{left:72%;top:56%}
+body[data-make-phase="1"] .mk-rec[data-el="r5"]{left:40%;top:-3%}
+body[data-make-phase="1"] .mk-core{left:44%;top:46%;width:32%;height:29%;border:1px solid rgba(226,236,242,.3);border-radius:50%;background:rgba(113,140,158,.05)}
+body[data-make-phase="1"] .make-stage::before{opacity:.25}
+/* P2 — TarotAI: the orbit condenses; core ring becomes the ritual circle around one card */
+body[data-make-phase="2"] .mk-card{left:44%;top:44%;width:40%;height:62%;opacity:1;transform:translate(-50%,-50%);background:#11151a;border-color:rgba(235,238,238,.3)}
+body[data-make-phase="2"] .mk-card em{opacity:.9}
+body[data-make-phase="2"] .mk-card::before{opacity:1}
+body[data-make-phase="2"] .mk-core{left:44%;top:44%;width:78%;height:70%;border:1px dashed rgba(226,236,242,.22);border-radius:50%;background:transparent;opacity:.4}
+body[data-make-phase="2"] .mk-core b{opacity:0}
+body[data-make-phase="2"] .mk-rec{left:44%;top:44%;width:10%;height:9%;transform:translate(-50%,-50%) scale(.5);opacity:.14;border-radius:2px}
+body[data-make-phase="2"] .make-stage::before{opacity:0}
+/* P3 — Knowledge System: card flattens to a document; nodes become a semantic graph */
+body[data-make-phase="3"] .mk-card{left:3%;top:6%;width:40%;height:34%;opacity:1;transform:none;background:#11171d;border-color:rgba(226,236,242,.24)}
+body[data-make-phase="3"] .mk-card em{opacity:0}
+body[data-make-phase="3"] .mk-card::before{opacity:0}
+body[data-make-phase="3"] .mk-card::after{opacity:1}
+body[data-make-phase="3"] .mk-core{left:47%;top:52%;width:11%;height:10%;border:1px solid rgba(216,229,237,.5);border-radius:50%;background:rgba(13,18,24,.6);opacity:1}
+body[data-make-phase="3"] .mk-rec{width:12%;height:11%;border-radius:50%;background:rgba(13,18,24,.5);transform:none}
+body[data-make-phase="3"] .mk-rec i{opacity:0}
+body[data-make-phase="3"] .mk-rec[data-el="r1"]{left:60%;top:12%}
+body[data-make-phase="3"] .mk-rec[data-el="r2"]{left:84%;top:38%}
+body[data-make-phase="3"] .mk-rec[data-el="r3"]{left:62%;top:74%}
+body[data-make-phase="3"] .mk-rec[data-el="r4"]{left:78%;top:60%}
+body[data-make-phase="3"] .mk-rec[data-el="r5"]{left:47%;top:2%}
+body[data-make-phase="3"] .make-stage::before{opacity:0}
+/* P4 — Photography: the graph dissolves into a photographic image space */
+body[data-make-phase="4"] .mk-photo{left:2%;top:5%;width:94%;height:84%;opacity:1;transform:rotate(-2deg);border-color:rgba(226,236,242,.22)}
+body[data-make-phase="4"] .mk-rec{opacity:0;transform:scale(.4)}
+body[data-make-phase="4"] .mk-core{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+body[data-make-phase="4"] .mk-card{left:0;top:10%;width:34%;height:30%;opacity:.18;transform:rotate(-4deg)}
+body[data-make-phase="4"] .mk-card em{opacity:0}
+body[data-make-phase="4"] .mk-card b{opacity:0}
+body[data-make-phase="4"] .make-stage::before{opacity:0}
+@media(max-width:560px){
+  .mk-rec b,.mk-core b,.mk-card b,.mk-photo b{font-size:5px}
+  .mk-stage-tag{font-size:5px;top:-6%}
+}
+
+/* ---- MAKE EXPERIMENT 02 (EXP-MAKE-02): per-artifact outline + photography sub-site entry ---- */
+.make-outline-btn{margin-top:20px;font:500 8px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8b98a2;display:inline-flex;align-items:center;gap:10px;transition:color .3s ease}
+.make-outline-btn::after{content:"";width:22px;height:1px;background:currentColor;transition:width .3s var(--ease-out)}
+.make-outline-btn:hover,.make-outline-btn.open{color:#eef3f6}
+.make-outline-btn:hover::after,.make-outline-btn.open::after{width:38px}
+.make-outline{margin-top:14px;max-width:560px;border-top:1px solid var(--line-soft);display:none}
+.make-outline.open{display:block;animation:mkOl .5s var(--ease-out)}
+@keyframes mkOl{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mk-ol-title{padding:12px 0 4px;font:500 7px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#71808a}
+.mk-ol-row{display:grid;grid-template-columns:26px 150px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft);align-items:baseline}
+.mk-ol-row i{font:500 7px/1 var(--mono);color:#5f6d77;font-style:normal}
+.mk-ol-row b{font:400 15px/1.3 var(--serif);letter-spacing:-.01em;color:#dce4e8;font-weight:400}
+.mk-ol-row span{font-size:10.5px;line-height:1.6;color:#8b98a2}
+.mk-ext{margin-top:14px;display:flex;gap:14px;align-items:center;color:#c6d2d9;border:1px solid var(--line-soft);padding:10px 12px;max-width:420px;transition:border-color .3s ease;cursor:pointer}
+.mk-ext:hover{border-color:rgba(224,234,240,.4)}
+.mk-ext-thumb{display:block;width:54px;height:72px;flex:none;border:1px solid var(--line-soft);background:linear-gradient(155deg,rgba(126,139,147,.30),rgba(34,43,50,.35) 58%,rgba(167,177,181,.16))}
+.mk-ext span{font:500 8px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;display:block}
+.mk-ext span b{display:block;margin-top:3px;color:#6d7b85;font-weight:500}
+
+/* ---- PLAY: cabinet of curiosities ---- */
+.play-space{position:absolute;inset:0;overflow:hidden;perspective:1200px}
+.play-intro{pointer-events:none;position:absolute;left:var(--pad);top:clamp(108px,14vh,150px);z-index:20;width:min(40vw,560px)}
+.play-intro h2{margin:14px 0 17px;font:400 clamp(58px,9vw,146px)/.82 var(--serif);letter-spacing:-.065em}.play-intro p{margin:0;font-size:clamp(13px,1vw,16px);line-height:1.7;color:#aeb9c0}.play-intro .en-line{max-width:460px}
+.curio-field{position:absolute;inset:0;z-index:15;transform-style:preserve-3d}
+.curio{position:absolute;display:block;transform-style:preserve-3d;transition:filter .35s ease,opacity .35s ease}
+.curio .label{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;text-align:center;font:500 7px/1.45 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#75838c}
+.curio:hover{filter:brightness(1.18)}
+.curio:hover .label{color:#dbe3e8}
+.curio-games{left:62vw;top:19vh;width:138px;height:205px;border:1px solid rgba(225,235,241,.2);background:linear-gradient(145deg,#44515b,#171e24 62%,#6e7f8a);transform:translateZ(90px) rotateY(-16deg) rotateZ(4deg)}
+.curio-music{left:45vw;top:58vh;width:210px;height:72px;transform:translateZ(15px) rotate(-4deg)}
+.curio-music .wave{position:absolute;left:0;right:0;top:50%;height:36px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,rgba(210,225,234,.18) 0 1px,transparent 1px 5px);mask-image:linear-gradient(to bottom,transparent,black 17%,black 83%,transparent);clip-path:polygon(0 48%,4% 35%,8% 60%,12% 25%,17% 70%,22% 43%,28% 58%,33% 18%,38% 78%,44% 33%,50% 54%,56% 23%,61% 68%,67% 42%,72% 59%,78% 29%,84% 72%,90% 39%,95% 54%,100% 45%,100% 55%,95% 49%,90% 64%,84% 40%,78% 66%,72% 46%,67% 61%,61% 35%,56% 70%,50% 42%,44% 67%,38% 29%,33% 80%,28% 43%,22% 62%,17% 31%,12% 74%,8% 42%,4% 63%,0 52%)}
+.curio-scent{right:9vw;bottom:17vh;width:92px;height:138px;border:1px solid rgba(222,233,240,.16);border-radius:3px 3px 14px 14px;transform:translateZ(58px) rotate(3deg);background:linear-gradient(to bottom,rgba(153,174,187,.04),rgba(71,87,98,.08))}
+.curio-scent::before{content:"";position:absolute;left:30%;right:30%;top:-22px;height:22px;border:1px solid rgba(222,233,240,.15);border-bottom:0}.curio-scent::after{content:"";position:absolute;inset:18%;border:1px solid var(--line-soft)}
+.curio-character{left:31vw;top:27vh;width:86px;height:172px;border:1px solid rgba(224,234,240,.13);border-radius:50% 50% 39% 39%/20% 20% 49% 49%;transform:translateZ(-30px) rotate(-5deg);opacity:.72}
+.curio-camera{left:16vw;bottom:16vh;width:132px;height:86px;border:1px solid rgba(222,233,239,.17);transform:translateZ(26px) rotate(5deg)}
+.curio-camera::before{content:"";position:absolute;width:46px;height:46px;border:1px solid rgba(222,233,239,.23);border-radius:50%;left:44px;top:19px;box-shadow:inset 0 0 0 12px rgba(255,255,255,.015)}.curio-camera::after{content:"";position:absolute;left:12px;top:-12px;width:34px;height:12px;border:1px solid rgba(222,233,239,.14);border-bottom:0}
+.curio-nostalgia{right:23vw;top:52vh;width:145px;height:92px;border:1px solid rgba(224,234,240,.12);transform:translateZ(-55px) rotate(-7deg);background:linear-gradient(150deg,rgba(98,111,120,.09),rgba(14,19,24,.1))}.curio-nostalgia::after{content:"20XX";position:absolute;right:8px;bottom:7px;font:500 7px/1 var(--mono);letter-spacing:.12em;color:#6f7c85}
+.curio-film{left:52vw;top:18vh;width:105px;height:62px;border-top:1px solid rgba(224,234,240,.14);border-bottom:1px solid rgba(224,234,240,.14);transform:translateZ(-70px) rotate(2deg)}.curio-film::before{content:"";position:absolute;inset:8px 0;background:repeating-linear-gradient(90deg,rgba(224,234,240,.12) 0 14px,transparent 14px 19px)}
+.play-demo{position:absolute;right:var(--pad);top:19vh;z-index:20;text-align:right;font:500 6px/1.5 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#667680}
+
+.interest-focus{position:fixed;inset:0;z-index:120;visibility:hidden;opacity:0;pointer-events:none;background:rgba(5,8,11,.74);backdrop-filter:blur(14px);transition:opacity .5s ease,visibility 0s linear .52s}
+.interest-focus.open{visibility:visible;opacity:1;pointer-events:auto;transition-delay:0s}
+.focus-copy{position:absolute;left:52%;top:50%;transform:translateY(-50%);width:min(39vw,560px)}
+.focus-copy .focus-index{font:500 7px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:#74838e}
+.focus-copy h3{margin:14px 0 16px;font:400 clamp(48px,7vw,108px)/.84 var(--serif);letter-spacing:-.06em}.focus-copy p{margin:0;font-size:13px;line-height:1.72;color:#aeb9c0}.focus-copy .en-line{margin-top:10px}
+.focus-close{position:absolute;right:var(--pad);top:34px;font:500 7px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#aab6bd}
+.focus-object{position:fixed;z-index:125;pointer-events:none}
+.games-collection{display:none;margin-top:30px;position:relative;height:180px;perspective:900px}.games-collection.show{display:block}.steam-mini{position:absolute;width:82px;height:122px;border:1px solid rgba(226,236,242,.17);background:linear-gradient(145deg,#34404a,#171d22);font:500 6px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#778792;padding:8px;display:flex;align-items:flex-end}.sm1{left:0;top:28px;transform:rotateY(16deg) rotate(-5deg)}.sm2{left:95px;top:0;transform:translateZ(30px)}.sm3{left:190px;top:36px;transform:rotateY(-15deg) rotate(4deg)}
+
+/* ---- TRACE: montage along one life-line ---- */
+.trace-track{height:560vh}
+.trace-pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.trace-head{position:absolute;left:var(--pad);top:clamp(112px,14vh,150px);z-index:20;width:min(39vw,550px)}
+.trace-head h2{margin:14px 0 18px;font:400 clamp(58px,9vw,146px)/.82 var(--serif);letter-spacing:-.065em}.trace-head p{margin:0;font-size:clamp(13px,1vw,16px);line-height:1.7;color:#aeb9c0}
+.trace-space{position:absolute;inset:0;z-index:11;perspective:1200px;overflow:hidden}
+.life-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:translateZ(-10px)}
+.life-svg .base{fill:none;stroke:rgba(220,232,239,.085);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.life-svg .progress{fill:none;stroke:rgba(210,226,235,.45);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.trace-beacon{position:absolute;left:50%;top:50%;width:9px;height:9px;border:1px solid rgba(227,237,243,.8);border-radius:50%;background:#0b1015;transform:translate(-50%,-50%);box-shadow:0 0 0 16px rgba(255,255,255,.013)}
+.trace-event{position:absolute;width:min(30vw,410px);opacity:.08;filter:blur(3px);transform:translate3d(0,0,-180px) scale(.8);transition:filter .18s linear}
+.trace-event .year{font:400 clamp(50px,7vw,112px)/.76 var(--serif);letter-spacing:-.07em;color:#dfe7eb}.trace-event .type{margin-top:11px;font:500 7px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#6e7e88}.trace-event p{margin:12px 0 0;font-size:11px;line-height:1.65;color:#9ba8b0;max-width:330px}.te1{left:58vw;top:16vh}.te2{left:18vw;top:47vh;text-align:right}.te3{left:65vw;top:61vh}.te4{left:26vw;top:21vh;text-align:right}.te5{left:56vw;top:39vh}
+.trace-caption{position:absolute;right:var(--pad);bottom:11vh;z-index:20;text-align:right;font:500 7px/1.55 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#6d7b84}
+
+/* ---- shared-element transition ghost ---- */
+.transition-ghost{position:fixed;z-index:300;pointer-events:none;border:1px solid rgba(229,238,244,.22);background:rgba(14,19,24,.78);backdrop-filter:blur(10px);overflow:hidden;color:#eef3f6;display:flex;align-items:flex-end;padding:13px;font:400 26px/1 var(--serif);letter-spacing:-.03em}
+.transition-ghost::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 28%,rgba(220,232,239,.08),transparent 72%);transform:translateX(-100%);animation:sweep .75s ease forwards}@keyframes sweep{to{transform:translateX(100%)}}
+
+/* ---- responsive: keep choreography, simplify geometry ---- */
+@media(max-width:900px){
+  .portrait-title{font-size:17vw;top:46%}.portrait-thesis{left:11vw;top:64%;max-width:63vw}.signal strong{font-size:5vw}.signal[data-scene="make"]{left:8vw;top:16vh}.signal[data-scene="body"]{left:62vw;top:17vh}.signal[data-scene="think"]{left:65vw;top:40vh}.signal[data-scene="play"]{left:8vw;bottom:18vh}.signal[data-scene="trace"]{right:8vw;bottom:24vh}.relate-lock{right:6vw;top:28vh;width:90px;height:90px}.pf-c{display:none}
+  body[data-scene="portrait"] .world-object{left:62vw;top:23vh;width:34vw;height:42vh}
+  .scene-head{width:55vw}.scene-index{top:78px}.body-head{width:45vw}.body-figure{left:12vw;width:36vw}.body-metrics{width:40vw}.body-chapter{width:38vw}
+  .think-question{width:90vw}.cn1{left:8vw}.cn2{right:8vw}.cn3{left:12vw}.cn4{right:12vw}.think-focus{width:56vw}
+  .make-copy{width:52vw}.make-stage{width:36vw}.make-strip{gap:5px}.make-strip button{font-size:5.5px}
+  .play-intro{width:48vw}.curio-games{left:68vw}.curio-character{left:38vw}.curio-camera{left:12vw}.curio-music{left:44vw}.curio-nostalgia{right:20vw}.focus-copy{left:49%;width:47vw}
+  .trace-head{width:46vw}.trace-event{width:34vw}
+}
+@media(max-width:560px){
+  :root{--pad:18px}.world-meta{font-size:6px;top:13px}.privacy-mark{display:none}.world-brand{font-size:7px}.scene-back{top:44px}.scene-index{right:18px;top:65px}.scene-index b{font-size:9vw}.scene-index span{font-size:5px}
+  .portrait-title{font-size:21.5vw;top:41%;left:18px}.portrait-title em{margin-left:8vw}.portrait-thesis{left:8vw;top:56%;max-width:80vw;font-size:12px}.portrait-thesis .en-line{font-size:6px}.signal{min-width:94px}.signal strong{font-size:8vw}.signal small{font-size:5.5px;max-width:118px}.signal::after{display:none}.signal[data-scene="make"]{left:8vw;top:11vh}.signal[data-scene="body"]{left:59vw;top:15vh}.signal[data-scene="think"]{left:58vw;top:45vh}.signal[data-scene="play"]{left:8vw;bottom:14vh}.signal[data-scene="trace"]{right:6vw;bottom:25vh}.relate-lock{right:8vw;top:29vh;width:70px;height:70px}.relate-lock b{font-size:12px}.relate-lock span{font-size:5px}.pf-a,.pf-b{font-size:5.5px}.portrait-core{display:none}
+  body[data-scene="portrait"] .world-object{left:61vw;top:22vh;width:39vw;height:39vh}
+  .body-track{height:400vh}.body-head{top:11vh;width:78vw}.body-head h2{font-size:18vw}.body-head p{font-size:11px}.body-year{left:53%;top:52%;font-size:34vw}.body-figure{left:7vw;top:35vh;width:54vw;height:52vh}.body-outline{width:47vw;height:45vh}.body-metrics{right:18px;bottom:11vh;width:45vw}.metric-film{padding:9px 0}.metric-film label{font-size:9px}.metric-film b{font-size:10vw}.body-chapter{top:37vh;right:18px;width:39vw}.body-chapter b{font-size:7vw}.body-chapter p{font-size:9px}.demo-stamp{right:18px;bottom:42px;font-size:5px}
+  .think-track{height:470vh}.think-question{top:45%;width:92vw}.think-question .q-zh{font-size:12.5vw}.think-question .q-en{font-size:6px;margin-top:12px}.concept-node{min-width:64px;padding:7px}.concept-node strong{font-size:5.5vw}.concept-node span{font-size:4.5px}.cn1{left:5vw;top:24vh}.cn2{right:4vw;top:28vh}.cn3{left:8vw;bottom:22vh}.cn4{right:5vw;bottom:20vh}.cn5{left:45%;top:18vh}.cn6{left:46%;bottom:11vh}.think-focus{left:18px;bottom:10vh;width:72vw}.think-focus h3{font-size:10vw}.think-focus p{font-size:10px}.think-annotation{right:18px;width:32vw;font-size:5px}
+  .make-track{height:480vh}.make-copy{left:18px;top:12vh;width:78vw}.make-copy h2{font-size:17vw}.make-copy p{font-size:11px}.make-stage{right:18px;top:44vh;width:64vw;height:38vh}.make-more{bottom:61px;font-size:5px}.make-strip{left:18px;right:18px;bottom:22px}.make-strip button{font-size:4.5px}.make-strip button span{display:none}.make-flow{font-size:5px}
+  body[data-scene="make"] .world-object,body[data-scene="make"][data-make-kind="graph"] .world-object,body[data-scene="make"][data-make-kind="image"] .world-object{left:auto;right:8vw;top:47vh;width:37vw;height:33vh}body[data-scene="make"][data-make-kind="core"] .world-object{left:auto;right:15vw;top:53vh;width:112px;height:112px}body[data-scene="make"][data-make-kind="card"] .world-object{left:auto;right:12vw;top:46vh;width:120px;height:190px}
+  .play-intro{left:18px;top:11vh;width:77vw}.play-intro h2{font-size:18vw}.play-intro p{font-size:11px}.play-demo{right:18px;top:10vh;font-size:5px}.curio-games{left:62vw;top:28vh;width:87px;height:130px}.curio-music{left:29vw;top:55vh;width:145px}.curio-scent{right:5vw;bottom:14vh;width:62px;height:96px}.curio-character{left:12vw;top:33vh;width:55px;height:112px}.curio-camera{left:8vw;bottom:13vh;width:91px;height:59px}.curio-camera::before{width:30px;height:30px;left:31px;top:14px}.curio-nostalgia{right:24vw;top:60vh;width:98px;height:63px}.curio-film{left:47vw;top:20vh;width:73px;height:44px}.curio .label{font-size:5px}.focus-copy{left:18px;top:54%;transform:none;width:86vw}.focus-copy h3{font-size:14vw}.focus-copy p{font-size:10px}.focus-close{right:18px;top:20px}.games-collection{height:130px}.steam-mini{width:62px;height:92px}.sm2{left:72px}.sm3{left:144px}
+  .trace-track{height:500vh}.trace-head{left:18px;top:11vh;width:78vw}.trace-head h2{font-size:18vw}.trace-head p{font-size:11px}.trace-event{width:48vw}.trace-event .year{font-size:12vw}.trace-event p{font-size:8px}.te1{left:48vw;top:28vh}.te2{left:4vw;top:51vh}.te3{left:49vw;top:66vh}.te4{left:7vw;top:24vh}.te5{left:45vw;top:43vh}.trace-caption{right:18px;bottom:8vh;font-size:5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.transition-ghost{display:none}.scene{filter:none}.world-object{transition:none!important}}
+</style>
+</head>
+<body data-scene="portrait" data-make-kind="archive">
+<div class="ambient"></div><div class="depth-grid"></div><div class="grain"></div><div class="scanlines"></div>
+
+<div class="world-brand">IVAN LAB / INTERACTIVE MONOGRAPH</div>
+<div class="world-meta"><b id="metaScene">PORTRAIT</b><br><span id="metaLine">PUBLIC DISTILLATION · V0.4</span></div>
+<div class="privacy-mark">PUBLIC LAYER ONLY · PRIVATE DATA NEVER AUTO-PROJECTED</div>
+
+<div class="world-object" id="worldObject" aria-hidden="true">
+  <div class="wo-inner"></div><div class="wo-axis"></div>
+  <i class="wo-node n1"></i><i class="wo-node n2"></i><i class="wo-node n3"></i><i class="wo-node n4"></i>
+</div>
+
+<main class="stage" id="stage">
+  <!-- PORTRAIT is the center, not a category -->
+  <section class="scene active" id="scene-portrait" data-scene-name="portrait">
+    <div class="portrait-stage" id="portraitStage">
+      <h1 class="portrait-title"><span>IVAN</span><em>LAB</em></h1>
+      <div class="portrait-core"></div>
+      <div class="portrait-signals" id="portraitSignals">
+        <button class="signal" data-scene="make" data-depth="1.2"><strong><span class="zh">创造</span><span class="en">MAKE</span></strong><small>我把什么变成现实？<br>What becomes real through me?</small></button>
+        <button class="signal" data-scene="body" data-depth=".86"><strong><span class="zh">身体</span><span class="en">BODY</span></strong><small>我以怎样的身体存在？<br>How do I exist physically?</small></button>
+        <button class="signal" data-scene="think" data-depth="1.05"><strong><span class="zh">思考</span><span class="en">THINK</span></strong><small>我如何理解世界？<br>How do I make sense of it?</small></button>
+        <button class="signal" data-scene="play" data-depth=".74"><strong><span class="zh">喜好</span><span class="en">PLAY</span></strong><small>什么持续把我拉向它？<br>What keeps pulling me in?</small></button>
+        <button class="signal" data-scene="trace" data-depth="1.12"><strong><span class="zh">轨迹</span><span class="en">TRACE</span></strong><small>我是怎样走到这里的？<br>How did I arrive here?</small></button>
+      </div>
+      <div class="relate-lock" aria-label="关系维度，私有"><div><b>关系</b><span>RELATE<br>PRIVATE</span></div></div>
+      <div class="portrait-thesis"><span class="zh">不是履历，也不是目录。这里把真实人生档案压缩成一个可以被进入的人。</span><span class="en-line">A distilled interactive portrait of a person.</span></div>
+      <div class="portrait-fragment pf-a">本体 / PORTRAIT<br>IVAN / 长安<br>PUBLIC DISTILLATION · 2026</div>
+      <div class="portrait-fragment pf-b">SYSTEMS / IMAGES / QUESTIONS / ARTIFACTS</div>
+      <div class="portrait-fragment pf-c">SCROLL BECOMES PLAYBACK · OBJECTS BECOME MEMORY</div>
+    </div>
+  </section>
+
+  <section class="scene" id="scene-body" data-scene-name="body">
+    <button class="scene-back" data-go="portrait">返回本体 <span class="en-back">BACK TO PORTRAIT</span></button>
+    <div class="scene-scroll body-scroll" id="bodyScroll">
+      <div class="body-track">
+      <div class="body-pin">
+        <div class="body-head"><div class="kicker">身体 / BODY · DEMO FILM</div><h2>身体</h2><p><span class="zh">身体不是一组指标，而是一段持续被塑造的时间。滚轮在这里不是向下移动页面，而是在推进身体的播放头。</span><span class="en-line">The body is treated as change over time, not a fitness dashboard.</span></p></div>
+        <div class="body-year" id="bodyYear">2025</div>
+        <div class="body-figure" id="bodyFigure"><div class="body-outline" id="bodyOutline"></div></div>
+        <div class="body-playhead" id="bodyPlayhead"></div>
+        <div class="body-chapter"><b id="bodyChapter">起点</b><p id="bodyChapterText">用于验证视觉叙事的演示阶段。数字不是 Ivan 的真实身体数据。</p><span class="en-line" id="bodyChapterEn">DEMO PHASE · NOT PERSONAL DATA</span></div>
+        <div class="body-metrics">
+          <div class="metric-film"><label>体重<span class="en-line">WEIGHT · DEMO</span></label><b><span id="weightVal">100</span><small>KG</small></b></div>
+          <div class="metric-film"><label>体成分<span class="en-line">BODY FAT · DEMO</span></label><b><span id="fatVal">30</span><small>%</small></b></div>
+          <div class="metric-film"><label>力量指数<span class="en-line">STRENGTH INDEX · DEMO</span></label><b><span id="strengthVal">52</span><small>/100</small></b></div>
+        </div>
+        <div class="demo-stamp">DEMO / PLACEHOLDER<br>NOT PERSONAL DATA</div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="scene-think" data-scene-name="think">
+    <button class="scene-back" data-go="portrait">返回本体 <span class="en-back">BACK TO PORTRAIT</span></button>
+    <div class="scene-scroll think-scroll" id="thinkScroll">
+      <div class="think-track">
+      <div class="think-pin">
+        <div class="scene-index"><b>THINK</b><span>THOUGHT IN MOTION</span></div>
+        <div class="think-question" id="thinkQuestion"><span class="q-zh" id="thinkQZh">关系为什么会失衡？</span><span class="q-en" id="thinkQEn">HOW DOES A RELATIONSHIP LOSE BALANCE?</span></div>
+        <svg class="idea-svg" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"><path id="ideaPath" d="M170 180 C320 70 440 270 500 160 S720 80 835 190 C720 300 780 520 610 550 S330 600 250 470 C180 360 410 350 500 350 S700 350 820 440" /></svg>
+        <div class="concept-space" id="conceptSpace">
+          <button class="concept-node cn1" data-concept="need" aria-pressed="false"><strong>需求</strong><span>NEED</span></button>
+          <button class="concept-node cn2" data-concept="investment" aria-pressed="false"><strong>投入</strong><span>INVESTMENT</span></button>
+          <button class="concept-node cn3" data-concept="security" aria-pressed="false"><strong>安全</strong><span>SECURITY</span></button>
+          <button class="concept-node cn4" data-concept="boundary" aria-pressed="false"><strong>边界</strong><span>BOUNDARY</span></button>
+          <button class="concept-node cn5" data-concept="power" aria-pressed="false"><strong>权力</strong><span>POWER</span></button>
+          <button class="concept-node cn6" data-concept="feedback" aria-pressed="false"><strong>反馈</strong><span>FEEDBACK</span></button>
+        </div>
+        <div class="think-cursor" id="thinkCursor"></div>
+        <article class="think-focus" id="thinkFocus"><div class="tf-index">WORKING MODEL / RESEARCH IN PROGRESS</div><h3 id="thinkFocusTitle">亲密关系五域动态模型</h3><p id="thinkFocusText">一个持续演化中的关系研究与理论建构项目。公开层呈现问题、结构、修订与待验证部分，不把视觉完成度包装成已经充分验证的科学结论。</p><span class="en-line">MODEL / QUESTIONS / LIMITATIONS / REVISION</span></article>
+        <div class="think-annotation" id="thinkAnnotation">问题不是文章入口。<br>文字、节点、关系线和未完成观点本身就是场景对象。<br><br>WORDS ARE SPATIAL OBJECTS.<br>IDEAS ASSEMBLE, BREAK, REFORM.</div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="scene-make" data-scene-name="make">
+    <button class="scene-back" data-go="portrait">返回本体 <span class="en-back">BACK TO PORTRAIT</span></button>
+    <div class="scene-scroll make-scroll" id="makeScroll">
+      <div class="make-track">
+      <div class="make-pin">
+        <div class="make-copy" id="makeCopy"><div class="make-index" id="makeIndex">01 / CANONICAL ARTIFACT</div><h2 id="makeTitle">LifeArchive</h2><p id="makeText">本地优先的个人数字档案项目。保存、检索聊天与媒体，并把原始记录与后续分析分层，让长期信息仍然可追溯。</p><span class="en-line" id="makeEn">RAW RECORD → STRUCTURE → HUMAN REVIEW</span><div class="make-flow"><span>想法</span><i></i><span>结构</span><i></i><span>原型</span><i></i><span>作品</span></div><button class="make-outline-btn" id="makeOutlineBtn">查看大纲 / OPEN OUTLINE</button><div class="make-outline" id="makeOutline" aria-hidden="true"></div></div>
+        <div class="make-stage" id="makeStage"><div class="mk-stage-tag" id="mkStageTag">FRAGMENTS → ORGANIZED RECORDS</div><svg class="mk-lines" id="mkLines" aria-hidden="true"></svg><div class="mk-rec" data-el="r1"><i></i><b>SOURCE</b></div><div class="mk-rec" data-el="r2"><i></i><b>EVENT</b></div><div class="mk-rec" data-el="r3"><i></i><b>REVIEW</b></div><div class="mk-rec" data-el="r4"><i></i><b>MEDIA</b></div><div class="mk-rec" data-el="r5"><i></i><b>INDEX</b></div><div class="mk-core" data-el="core"><b></b></div><div class="mk-card" data-el="card"><em>✦</em><b></b></div><div class="mk-photo" data-el="photo"><b></b></div></div>
+        <div class="make-more">ONE CANONICAL OBJECT<br>MULTIPLE CONTEXTUAL PROJECTIONS<br>MORE ARTIFACTS CAN BE ADDED WITHOUT REBUILDING THE SCENE</div>
+        <nav class="make-strip" id="makeStrip" aria-label="作品播放头"></nav>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="scene-play" data-scene-name="play">
+    <button class="scene-back" data-go="portrait">返回本体 <span class="en-back">BACK TO PORTRAIT</span></button>
+    <div class="play-space" id="playSpace">
+      <div class="play-intro"><div class="kicker">喜好 / PLAY · CABINET OF CURIOSITIES</div><h2>喜好</h2><p><span class="zh">游戏只是一个入口。这里更接近私人兴趣宇宙：声音、气味、角色、数码物件、影像与怀旧感以不同物体存在，而不是被压成统一卡片。</span><span class="en-line">WHAT I ENJOY. WHAT PULLS ME BACK.</span></p></div>
+      <div class="play-demo">DEMO OBJECTS / CATEGORY PLACEHOLDERS<br>NO INVENTED PERSONAL COLLECTION DATA</div>
+      <div class="curio-field" id="curioField">
+        <button class="curio curio-games" data-interest="games" data-depth="1.2" aria-label="游戏"><span class="label">游戏 / GAMES</span></button>
+        <button class="curio curio-music" data-interest="music" data-depth=".75" aria-label="音乐"><span class="wave"></span><span class="label">音乐 / MUSIC</span></button>
+        <button class="curio curio-scent" data-interest="scent" data-depth="1.0" aria-label="香味"><span class="label">香味 / SCENT</span></button>
+        <button class="curio curio-character" data-interest="characters" data-depth=".58" aria-label="角色"><span class="label">角色 / CHARACTERS</span></button>
+        <button class="curio curio-camera" data-interest="visual" data-depth=".9" aria-label="视觉偏好"><span class="label">视觉 / VISUAL TASTE</span></button>
+        <button class="curio curio-nostalgia" data-interest="nostalgia" data-depth=".45" aria-label="怀旧"><span class="label">怀旧 / NOSTALGIA</span></button>
+        <button class="curio curio-film" data-interest="film" data-depth=".36" aria-label="电影"><span class="label">电影 / FILM</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="scene-trace" data-scene-name="trace">
+    <button class="scene-back" data-go="portrait">返回本体 <span class="en-back">BACK TO PORTRAIT</span></button>
+    <div class="scene-scroll trace-scroll" id="traceScroll">
+      <div class="trace-track">
+      <div class="trace-pin">
+        <div class="trace-head"><div class="kicker">轨迹 / TRACE · PUBLIC MONTAGE</div><h2>轨迹</h2><p><span class="zh">人生事件不是卡片。它们依附在同一条穿过空间的线里，被播放头逐个遇见，再重新退回远处。</span><span class="en-line">A LIFE-LINE THROUGH SPACE, NOT A TIMELINE COMPONENT.</span></p></div>
+        <div class="trace-space">
+          <svg class="life-svg" id="lifeSvg" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"><path class="base" id="lifeBase" d="M-80 610 C160 520 70 220 270 180 S520 420 520 280 S760 50 840 210 S780 500 1080 370"/><path class="progress" id="lifeProgress" d="M-80 610 C160 520 70 220 270 180 S520 420 520 280 S760 50 840 210 S780 500 1080 370"/></svg>
+          <div class="trace-beacon" id="traceBeacon"></div>
+          <article class="trace-event te1" data-at=".12"><div class="year">20XX</div><div class="type">教育 / EDUCATION · PLACEHOLDER</div><p>这里以后放明确允许公开的教育阶段。当前不填真实经历。</p></article>
+          <article class="trace-event te2" data-at=".31"><div class="year">20XX</div><div class="type">第一次 / FIRST EXPERIENCE · PLACEHOLDER</div><p>一个物件、一句话或一张图短暂进入镜头，离开播放头后再次退回背景。</p></article>
+          <article class="trace-event te3" data-at=".53"><div class="year">20XX</div><div class="type">工作 / WORK · PLACEHOLDER</div><p>工作与角色变化会成为生命轨迹中的一帧，而不是履历表中的一行。</p></article>
+          <article class="trace-event te4" data-at=".72"><div class="year">20XX</div><div class="type">项目 / PROJECT ORIGIN · PLACEHOLDER</div><p>作品也可以作为人生节点出现，但仍引用同一个 canonical object。</p></article>
+          <article class="trace-event te5" data-at=".91"><div class="year">NOW</div><div class="type">此刻 / CURRENT FRAME</div><p>现在不是终点，只是播放头当前经过的一帧。</p></article>
+        </div>
+        <div class="trace-caption">SCROLL = PLAYBACK HEAD<br>PUBLIC PLACEHOLDERS ONLY<br>PRIVATE LIFE DATA IS NOT LOADED</div>
+      </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="interest-focus" id="interestFocus" aria-hidden="true">
+  <button class="focus-close" id="focusClose">关闭 / RETURN TO CABINET</button>
+  <div class="focus-copy"><div class="focus-index" id="focusIndex">PLAY / OBJECT</div><h3 id="focusTitle">游戏</h3><p id="focusText">Games 是喜好世界中的一个 collection，而不是 PLAY 本身。</p><span class="en-line" id="focusEn">SECOND-LEVEL COLLECTION · DEMO</span><div class="games-collection" id="gamesCollection"><div class="steam-mini sm1">STEAM<br>DEMO 01</div><div class="steam-mini sm2">STEAM<br>DEMO 02</div><div class="steam-mini sm3">STEAM<br>DEMO 03</div></div></div>
+</div>
+
+<div class="debug-hud" id="debugHud" aria-hidden="true">
+  <div>BODY <b id="debugBody">—</b></div>
+  <div>THINK <b id="debugThink">—</b></div>
+  <div>MAKE <b id="debugMake">—</b></div>
+  <div>TRACE <b id="debugTrace">—</b></div>
+</div>
+
+<script>
+(()=>{
+  'use strict';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const body=document.body;
+  const DEBUG=new URLSearchParams(location.search).get('debug')==='1';
+  if(DEBUG){body.classList.add('debug-mode');document.getElementById('debugHud')?.setAttribute('aria-hidden','false')}
+  const clamp01=n=>Math.max(0,Math.min(1,n));
+  const scrollProgress=el=>{const max=el.scrollHeight-el.clientHeight;return max>0?clamp01(el.scrollTop/max):0};
+  const debugVals={body:null,think:null,make:null,trace:null};
+  function debugProgress(key,p){
+    if(!DEBUG)return;debugVals[key]=p;
+    for(const k of Object.keys(debugVals)){
+      const el=document.getElementById('debug'+k[0].toUpperCase()+k.slice(1));
+      if(!el)continue;const active=body.dataset.scene===k;
+      el.textContent=active&&debugVals[k]!=null?debugVals[k].toFixed(2):'—';el.classList.toggle('off',!active);
+    }
+  }
+  const scenes=new Map([...document.querySelectorAll('.scene')].map(s=>[s.dataset.sceneName,s]));
+  let current='portrait', transitioning=false;
+
+  /* Canonical data: one object can be projected into several scenes. */
+  const CANON={
+    artifacts:{
+      lifearchive:{id:'lifearchive',name:'LifeArchive',kind:'archive',zh:'本地优先的个人数字档案项目。保存、检索聊天与媒体，并把原始记录与后续分析分层，让长期信息仍然可追溯。',en:'RAW RECORD → STRUCTURE → HUMAN REVIEW',outline:[['原始记录层','聊天与媒体的本地保存、校验与溯源，不依赖任何云端'],['事件整理层','从原始消息流聚合出事件、时间线与上下文'],['人工复盘层','AI 摘要是可替换的解释层，结论永远回到原始记录'],['检索与索引','长期信息仍可被查到：按人、按事件、按时间']]},
+      linmiu:{id:'linmiu',name:'Linmiu Core',kind:'core',zh:'围绕身份、记忆与关系状态连续性的实验性 Core。交互终端可以替换，而连续性由 Core 持有。',en:'IDENTITY → MEMORY → CONTEXT → CONTINUITY',outline:[['身份主线','终端、模型、会话都可以更换，连续性由 Core 持有'],['记忆节点','档案线 → 记忆 → 上下文的三层结构'],['状态与路由','跨设备切换时的状态保持与边界控制']]},
+      tarotai:{id:'tarotai',name:'TarotAI',kind:'card',zh:'塔罗成长游戏与 Core Engine。目标不是普通抽牌工具，而是逐步形成带有牌灵对话与成长体验的独立游戏原型。',en:'RITUAL → DIALOGUE → GAME PROTOTYPE',outline:[['仪式','抽牌之前的仪式感构建，让每次提问被认真对待'],['牌灵对话','成长型对话系统，牌面回应而非随机输出'],['游戏原型','向独立游戏收敛的 vertical slice']]},
+      knowledge:{id:'knowledge',name:'学习知识智能关联系统',kind:'graph',zh:'基于大语言模型的学习资料管理 Web 系统：多源输入经过摘要、分类、关键词与标签，再进入语义关联、知识网络、检索与推荐。',en:'SOURCE → SEMANTICS → NETWORK → RETRIEVAL',outline:[['多源输入','摘要、分类、关键词与标签的统一整理'],['语义关联','文档之间的语义边与知识网络构建'],['检索与推荐','面向学习的最终服务层']]},
+      photography:{id:'photography',name:'摄影作品',kind:'image',zh:'摄影作为作品属于创造；它记录被完成的视觉结果。相同对象还可以在喜好世界中以审美与观看偏好的语境再次出现。',en:'ARTIFACT HERE · VISUAL TASTE ELSEWHERE',outline:[['作品集','已完成的视觉结果，沉淀在独立的摄影子站'],['审美与观看','同一对象在 PLAY 世界中以视觉偏好的语境再次出现']]}
+    },
+    interests:{
+      games:{title:'游戏',index:'PLAY / GAMES',text:'Games 是喜好世界中的一个 collection。进入这一层后，Steam Library、游戏时间、段位与游戏经历才会出现。当前只验证空间结构，不填真实游戏数据。',en:'SECOND-LEVEL COLLECTION · DEMO ONLY'},
+      music:{title:'音乐',index:'PLAY / MUSIC',text:'未来可以通过声音、波形、专辑式构图和听觉记忆表达。当前只是一个类别对象。',en:'PLACEHOLDER OBJECT · NO PERSONAL LIST LOADED'},
+      scent:{title:'香味',index:'PLAY / SCENT',text:'未来可以把嗅觉偏好表现成扩散、层次、温度与文字，而不是香水清单。当前不载入真实个人偏好。',en:'PLACEHOLDER OBJECT · SCENT AS SPATIAL DIFFUSION'},
+      characters:{title:'角色',index:'PLAY / CHARACTERS',text:'动漫、游戏角色、Cosplay 与长期审美偏好可以在这里形成角色集合，但不会自动读取任何私人档案。',en:'PLACEHOLDER OBJECT · PUBLIC PROJECTION ONLY'},
+      visual:{title:'视觉偏好',index:'PLAY / VISUAL TASTE',text:'摄影、构图、设计参考与视觉偏好可以共享同一个 canonical object，在不同语境中被再次投影。',en:'ONE CANONICAL OBJECT / MULTIPLE PROJECTIONS'},
+      nostalgia:{title:'怀旧',index:'PLAY / NOSTALGIA',text:'未来可以由旧界面、旧设备、截图、声音或某个年代的视觉残片组成。当前仅保留一个空间占位。',en:'PLACEHOLDER OBJECT · MEMORY WITHOUT INVENTED FACTS'},
+      film:{title:'电影',index:'PLAY / FILM',text:'电影不需要成为海报网格。它可以更像镜头、字幕、帧和长期反复观看的视觉节奏。',en:'PLACEHOLDER OBJECT · FILM AS RHYTHM'}
+    },
+    projections:{
+      make:['lifearchive','linmiu','tarotai','knowledge','photography'],
+      play:['photography'],
+      trace:['photography','lifearchive','linmiu','tarotai','knowledge']
+    }
+  };
+
+  const metaScene=document.getElementById('metaScene');
+  const metaLine=document.getElementById('metaLine');
+  const worldObject=document.getElementById('worldObject');
+  const sceneMeta={portrait:['PORTRAIT','PUBLIC DISTILLATION · V0.4'],body:['BODY','SCROLL = PHYSICAL TIME'],think:['THINK','IDEAS AS SPATIAL OBJECTS'],make:['MAKE','CANONICAL ARTIFACTS'],play:['PLAY','CABINET OF CURIOSITIES'],trace:['TRACE','LIFE-LINE PLAYBACK']};
+
+  function setMeta(scene){const m=sceneMeta[scene]||sceneMeta.portrait;metaScene.textContent=m[0];metaLine.textContent=m[1]}
+
+  function ghostFrom(source,targetScene){
+    if(!source||reduce)return null;
+    const r=source.getBoundingClientRect();
+    const g=document.createElement('div');g.className='transition-ghost';
+    const label=source.querySelector('strong')?.childNodes[0]?.textContent?.trim()||source.textContent.trim().slice(0,16);
+    g.textContent=label;Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:Math.max(72,r.width)+'px',height:Math.max(44,r.height)+'px'});document.body.appendChild(g);
+    const wr=worldObject.getBoundingClientRect();
+    const target={left:wr.left,top:wr.top,width:Math.max(90,wr.width),height:Math.max(90,wr.height)};
+    const radius=targetScene==='body'||targetScene==='think'?'50%':'0px';
+    const a=g.animate([{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:.78,transform:'translateZ(80px) scale(1)'},{left:target.left+'px',top:target.top+'px',width:target.width+'px',height:target.height+'px',borderRadius:radius,opacity:.06,transform:'translateZ(0) scale(.92)'}],{duration:760,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
+    a.finished.finally(()=>g.remove());return a;
+  }
+
+  let pendingScene=null;
+  function teardownScene(name){if(name==='play')closeInterest(true);if(name==='think')unlockConcept();if(name==='make'){const _o=document.getElementById('makeOutline');if(_o)_o.classList.remove('open');const _b=document.getElementById('makeOutlineBtn');if(_b)_b.classList.remove('open')}}
+  async function go(scene,source=null,fromHistory=false){
+    if(!scenes.has(scene)||scene===current)return;
+    if(transitioning){pendingScene={scene,source,fromHistory};return}
+    transitioning=true;const from=scenes.get(current),to=scenes.get(scene);teardownScene(current);current=scene;
+    ghostFrom(source,scene);from.classList.add('leaving');body.dataset.scene=scene;setMeta(scene);to.classList.add('active');
+    const scroller=to.querySelector('.scene-scroll');if(scroller)scroller.scrollTop=0;if(DEBUG){['body','think','make','trace'].forEach(k=>debugProgress(k,debugVals[k]??0))}
+    if(scene==='make')setMakePhase(0,true);
+    if(!fromHistory){try{history.pushState({scene},'',scene==='portrait'?'#':'#'+scene)}catch{}}
+    await new Promise(r=>setTimeout(r,reduce?15:740));
+    from.classList.remove('active','leaving');transitioning=false;if(pendingScene){const n=pendingScene;pendingScene=null;go(n.scene,n.source,n.fromHistory)}
+  }
+
+  document.querySelectorAll('[data-scene].signal').forEach(b=>b.addEventListener('click',()=>go(b.dataset.scene,b)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b)));
+  addEventListener('popstate',()=>{const s=(location.hash||'#portrait').slice(1)||'portrait';if(scenes.has(s)&&s!==current)go(s,null,true)});
+
+  /* PORTRAIT: facets exist at different depths around an invisible center. */
+  const portraitSignals=document.getElementById('portraitSignals');
+  if(matchMedia('(pointer:fine)').matches&&!reduce){
+    portraitSignals.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;document.querySelectorAll('.signal').forEach(s=>{const d=Number(s.dataset.depth||1);s.style.transform=`translate3d(${x*24*d}px,${y*18*d}px,${34*d}px)`})});
+    portraitSignals.addEventListener('pointerleave',()=>document.querySelectorAll('.signal').forEach(s=>s.style.transform=''));
+  }
+
+  /* BODY: demo playback interpolates data + silhouette + camera. */
+  const bodyScroll=document.getElementById('bodyScroll'),bodyFigure=document.getElementById('bodyFigure'),bodyOutline=document.getElementById('bodyOutline'),bodyPlayhead=document.getElementById('bodyPlayhead');
+  const bodyFilm=[
+    {year:'2025',chapter:'起点',text:'用于验证视觉叙事的演示阶段。数字不是 Ivan 的真实身体数据。',en:'DEMO PHASE · NOT PERSONAL DATA',weight:100,fat:30,strength:52,w:320,h:61,r:'46% 46% 39% 39%/19% 19% 53% 53%'},
+    {year:'2026',chapter:'重塑',text:'滚动同时改变数字、轮廓、年份和空间位置。以后接入真实数据时，只替换数据，不改叙事机制。',en:'DATA CHANGES WITH THE SAME PLAYBACK HEAD',weight:91,fat:25,strength:67,w:305,h:62,r:'43% 43% 36% 36%/18% 18% 50% 50%'},
+    {year:'现在',chapter:'此刻',text:'当前只是一帧。身体仍然是一个持续变化、被训练与被观看的对象。',en:'CURRENT FRAME · STILL IN MOTION',weight:84,fat:21,strength:78,w:292,h:63,r:'40% 40% 34% 34%/18% 18% 47% 47%'}
+  ];
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function bodyUpdate(){
+    const p=scrollProgress(bodyScroll);debugProgress('body',p);const scaled=p*(bodyFilm.length-1),lo=Math.min(bodyFilm.length-2,Math.floor(scaled)),hi=Math.min(bodyFilm.length-1,lo+1),t=scaled-lo,a=bodyFilm[lo],b=bodyFilm[hi],snap=bodyFilm[Math.round(scaled)];
+    document.getElementById('bodyYear').textContent=snap.year;document.getElementById('bodyChapter').textContent=snap.chapter;document.getElementById('bodyChapterText').textContent=snap.text;document.getElementById('bodyChapterEn').textContent=snap.en;
+    document.getElementById('weightVal').textContent=Math.round(lerp(a.weight,b.weight,t));document.getElementById('fatVal').textContent=Math.round(lerp(a.fat,b.fat,t));document.getElementById('strengthVal').textContent=Math.round(lerp(a.strength,b.strength,t));
+    bodyOutline.style.width=lerp(a.w,b.w,t)+'px';bodyOutline.style.height=lerp(a.h,b.h,t)+'vh';bodyOutline.style.borderRadius=t<.5?a.r:b.r;bodyPlayhead.style.setProperty('--body-progress',(p*100)+'%');
+    if(!reduce){bodyFigure.style.transform=`translate3d(${(p-.5)*34}px,${(.5-p)*18}px,0) scale(${(.985+p*.03).toFixed(3)})`;worldObject.style.filter=`brightness(${.9+p*.22})`}
+  }
+  bodyScroll.addEventListener('scroll',bodyUpdate,{passive:true});bodyUpdate();
+
+  /* THINK: question -> terms -> connections -> working model. */
+  const thinkScroll=document.getElementById('thinkScroll'),thinkQuestion=document.getElementById('thinkQuestion'),thinkFocus=document.getElementById('thinkFocus'),thinkFocusTitle=document.getElementById('thinkFocusTitle'),thinkFocusText=document.getElementById('thinkFocusText'),conceptSpace=document.getElementById('conceptSpace'),conceptNodes=[...document.querySelectorAll('.concept-node')],ideaPath=document.getElementById('ideaPath'),thinkCursor=document.getElementById('thinkCursor');
+  const pathLen=ideaPath.getTotalLength();ideaPath.style.strokeDasharray=pathLen;ideaPath.style.strokeDashoffset=pathLen;
+  function thinkUpdate(){
+    const p=scrollProgress(thinkScroll);debugProgress('think',p);
+    const qFade=Math.max(0,1-Math.max(0,p-.12)/.34);thinkQuestion.style.opacity=qFade;thinkQuestion.style.transform=`translate(-50%,calc(-52% + ${p*-46}px)) scale(${1-p*.12})`;
+    const assemble=Math.max(0,Math.min(1,(p-.18)/.42));conceptNodes.forEach((n,i)=>{const local=Math.max(0,Math.min(1,(assemble*1.25)-i*.055));n.style.opacity=local*.94;n.style.transform=`translate3d(${(1-local)*(i%2?46:-46)}px,${(1-local)*(i<3?-34:34)}px,${-150+local*150}px) scale(${.82+local*.18})`;n.style.filter=`blur(${(1-local)*4}px)`;n.style.pointerEvents=local>.22?'auto':'none'});
+    const line=Math.max(0,Math.min(1,(p-.32)/.34));ideaPath.style.strokeDashoffset=pathLen*(1-line);
+    const focus=Math.max(0,Math.min(1,(p-.58)/.25));thinkFocus.style.opacity=focus;thinkFocus.style.transform=`translateY(${(1-focus)*26}px)`;
+    const x=50+Math.sin(p*5.4)*19,y=50+Math.cos(p*4.3)*13;thinkCursor.style.left=x+'%';thinkCursor.style.top=y+'%';
+    if(p>.82){document.getElementById('thinkQZh').textContent='一个观点什么时候值得被相信？';document.getElementById('thinkQEn').textContent='WHEN DOES AN IDEA DESERVE BELIEF?'}else{document.getElementById('thinkQZh').textContent='关系为什么会失衡？';document.getElementById('thinkQEn').textContent='HOW DOES A RELATIONSHIP LOSE BALANCE?'}
+  }
+  const THINK_NOTES={
+    need:{title:'需求',text:'需求决定关系里什么被视为重要。它不是固定清单，而是在不同阶段不断重排的优先级。',en:'NEEDS DEFINE WHAT COUNTS AS IMPORTANT.'},
+    investment:{title:'投入',text:'投入不只指时间或资源，也包括注意、承担与持续回应。失衡常从投入结构的长期不对称开始。',en:'INVESTMENT INCLUDES ATTENTION, EFFORT AND RESPONSIVENESS.'},
+    security:{title:'安全',text:'安全描述一个人能否在关系中预测回应、表达脆弱，并相信边界不会因表达而被惩罚。',en:'SECURITY IS THE EXPECTATION THAT VULNERABILITY CAN SURVIVE CONTACT.'},
+    boundary:{title:'边界',text:'边界不是距离本身，而是双方如何定义可接受、可协商与不可越过的范围。',en:'BOUNDARIES DEFINE WHAT CAN BE NEGOTIATED AND WHAT CANNOT.'},
+    power:{title:'权力',text:'权力来自资源、退出能力、信息、依赖与定义关系规则的能力；它往往比表面冲突更早影响平衡。',en:'POWER SHAPES WHO CAN DEFINE THE TERMS OF THE RELATIONSHIP.'},
+    feedback:{title:'反馈',text:'反馈决定系统能否自我修正。问题未必来自一次偏差，而可能来自偏差发生后始终没有形成有效修正。',en:'FEEDBACK DETERMINES WHETHER THE SYSTEM CAN CORRECT ITSELF.'}
+  };
+  const thinkPin=thinkScroll.querySelector('.think-pin'),thinkFocusEn=thinkFocus.querySelector('.en-line');let lockedConcept=null;
+  function conceptVisual(node,on){node.style.translate=on?'0 0 72px':'';node.style.scale=on?'1.08':'';thinkPin.classList.toggle('concept-engaged',on||!!lockedConcept)}
+  function unlockConcept(){if(!lockedConcept)return;lockedConcept.classList.remove('is-locked');lockedConcept.setAttribute('aria-pressed','false');lockedConcept.style.translate='';lockedConcept.style.scale='';lockedConcept=null;conceptSpace.classList.remove('has-lock');thinkPin.classList.remove('concept-engaged');thinkFocus.classList.remove('manual');thinkFocusTitle.textContent='亲密关系五域动态模型';thinkFocusText.textContent='一个持续演化中的关系研究与理论建构项目。公开层呈现问题、结构、修订与待验证部分，不把视觉完成度包装成已经充分验证的科学结论。';thinkFocusEn.textContent='MODEL / QUESTIONS / LIMITATIONS / REVISION';thinkUpdate()}
+  conceptNodes.forEach(node=>{
+    node.addEventListener('pointerenter',()=>{if(!lockedConcept)conceptVisual(node,true)});
+    node.addEventListener('pointerleave',()=>{if(!lockedConcept)conceptVisual(node,false)});
+    node.addEventListener('click',()=>{
+      if(lockedConcept===node){unlockConcept();return}
+      if(lockedConcept){lockedConcept.classList.remove('is-locked');lockedConcept.setAttribute('aria-pressed','false');lockedConcept.style.translate='';lockedConcept.style.scale=''}
+      lockedConcept=node;conceptSpace.classList.add('has-lock');node.classList.add('is-locked');node.setAttribute('aria-pressed','true');node.style.translate='0 0 100px';node.style.scale='1.12';thinkPin.classList.add('concept-engaged');
+      const note=THINK_NOTES[node.dataset.concept];thinkFocus.classList.add('manual');thinkFocusTitle.textContent=note.title;thinkFocusText.textContent=note.text;thinkFocusEn.textContent=note.en;
+    });
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&body.dataset.scene==='think'&&lockedConcept){unlockConcept()}});
+  thinkScroll.addEventListener('scroll',thinkUpdate,{passive:true});thinkUpdate();
+
+  /* MAKE (EXP-MAKE-01): one persistent set of stage objects reorganizes per artifact. */
+  const makeIds=CANON.projections.make,makeStrip=document.getElementById('makeStrip'),makeScroll=document.getElementById('makeScroll'),makeStage=document.getElementById('makeStage'),makeCopy=document.getElementById('makeCopy'),mkLines=document.getElementById('mkLines'),mkTag=document.getElementById('mkStageTag');let makePhase=-1;
+  makeIds.forEach((id,i)=>{const a=CANON.artifacts[id],b=document.createElement('button');b.innerHTML=`${String(i+1).padStart(2,'0')} ${a.name}<span>${a.kind.toUpperCase()}</span>`;b.addEventListener('click',()=>{const max=makeScroll.scrollHeight-makeScroll.clientHeight;makeScroll.scrollTo({top:max*(i/Math.max(1,makeIds.length-1)),behavior:reduce?'auto':'smooth'})});makeStrip.appendChild(b)});
+  const makeButtons=[...makeStrip.querySelectorAll('button')];
+  const MK_TAGS=['FRAGMENTS → ORGANIZED RECORDS','RECORDS → MEMORY NODES','NODES → CARD OBJECT','CARD → SEMANTIC GRAPH','GRAPH → IMAGE SPACE'];
+  const MK_LABELS={
+    0:{r1:'SOURCE / 原始记录',r2:'EVENT / 事件',r3:'REVIEW / 人工复盘',r4:'MEDIA / 媒体',r5:'INDEX / 检索',core:'',card:'',photo:''},
+    1:{r1:'MEMORY',r2:'CONTEXT',r3:'STATE',r4:'TRACE',r5:'INDEX',core:'LINMIU CORE',card:'',photo:''},
+    2:{r1:'',r2:'',r3:'',r4:'',r5:'',core:'',card:'TAROT · GROWTH',photo:''},
+    3:{r1:'TAG',r2:'TOPIC',r3:'QUERY',r4:'SEMANTIC',r5:'RETRIEVE',core:'CORE',card:'KNOWLEDGE DOC',photo:''},
+    4:{r1:'',r2:'',r3:'',r4:'',r5:'',core:'',card:'',photo:'FRAME · 2026 / PLACEHOLDER'}
+  };
+  const MK_LINES={
+    1:[['core','r1'],['core','r2'],['core','r3'],['core','r4'],['core','r5']],
+    3:[['card','r1'],['card','r2'],['card','r3'],['core','r4'],['core','r5'],['r1','core'],['r3','core']]
+  };
+  const mkEls=Object.fromEntries([...makeStage.querySelectorAll('[data-el]')].map(el=>[el.dataset.el,el]));
+  const mkLinePool=[];
+  function ensureMkLines(n){while(mkLinePool.length<n){const l=document.createElementNS('http://www.w3.org/2000/svg','line');mkLines.appendChild(l);mkLinePool.push(l)}}
+  function drawMkLines(){
+    if(reduce)return;
+    const base=makeStage.getBoundingClientRect(),edges=MK_LINES[makePhase]||[];
+    ensureMkLines(edges.length);
+    const centerOf=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2-base.left,y:r.top+r.height/2-base.top,r}};
+    const edgePoint=(from,to)=>{
+      const c=centerOf(from),t=centerOf(to),dx=t.x-c.x,dy=t.y-c.y;
+      if(!dx&&!dy)return c;
+      const sx=dx!==0?(c.r.width/2)/Math.abs(dx):1e9, sy=dy!==0?(c.r.height/2)/Math.abs(dy):1e9;
+      const s=Math.min(sx,sy);
+      return {x:c.x+dx*s,y:c.y+dy*s};
+    };
+    mkLinePool.forEach((l,i)=>{
+      if(i>=edges.length){l.style.opacity=0;return}
+      const A=edgePoint(mkEls[edges[i][0]],mkEls[edges[i][1]]),B=edgePoint(mkEls[edges[i][1]],mkEls[edges[i][0]]);
+      l.setAttribute('x1',A.x.toFixed(1));l.setAttribute('y1',A.y.toFixed(1));
+      l.setAttribute('x2',B.x.toFixed(1));l.setAttribute('y2',B.y.toFixed(1));
+      l.style.opacity=1;
+    });
+  }
+  let mkRaf=0,mkUntil=0;
+  function mkLoop(){drawMkLines();if(performance.now()<mkUntil){mkRaf=requestAnimationFrame(mkLoop)}else{mkRaf=0}}
+  function scheduleMkLines(){mkUntil=performance.now()+1150;if(!mkRaf)mkRaf=requestAnimationFrame(mkLoop)}
+  function setMkLabels(phase){
+    const map=MK_LABELS[phase]||{};
+    for(const key in mkEls){const b=mkEls[key].querySelector('b');if(!b)continue;const t=map[key]||'';
+      if(b.textContent!==t){b.textContent=t;if(!reduce&&t)b.animate([{opacity:0},{opacity:1}],{duration:340,delay:300})}}
+  }
+  function setMakePhase(next,force=false){next=Math.max(0,Math.min(makeIds.length-1,next));if(next===makePhase&&!force)return;makePhase=next;const a=CANON.artifacts[makeIds[next]];body.dataset.makeKind=a.kind;body.dataset.makePhase=String(next);document.getElementById('makeIndex').textContent=`${String(next+1).padStart(2,'0')} / CANONICAL ARTIFACT`;document.getElementById('makeTitle').textContent=a.name;document.getElementById('makeText').textContent=a.zh;document.getElementById('makeEn').textContent=a.en;makeButtons.forEach((b,i)=>b.classList.toggle('active',i===next));if(mkTag){mkTag.textContent=MK_TAGS[next];if(!reduce)mkTag.animate([{opacity:0},{opacity:1}],{duration:400})}setMkLabels(next);scheduleMkLines();if(!reduce){document.getElementById('makeTitle').animate([{opacity:.15,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})}{const _ol=document.getElementById('makeOutline');if(_ol&&_ol.classList.contains('open'))renderOutline()}}
+  function makeUpdate(){const p=scrollProgress(makeScroll);debugProgress('make',p);setMakePhase(Math.round(p*Math.max(0,makeIds.length-1)));if(!reduce){makeStage.style.transform=`translate3d(${(p-.5)*32}px,${(.5-p)*18}px,0) rotateY(${(p-.5)*4}deg)`;makeCopy.style.transform=`translateY(${(p-.5)*-14}px)`}}
+  makeScroll.addEventListener('scroll',makeUpdate,{passive:true});setMakePhase(0,true);makeUpdate();
+  addEventListener('resize',()=>{if(body.dataset.scene==='make')drawMkLines()});
+  /* EXP-MAKE-02: per-artifact outline + photography sub-site entry (F3) */
+  const makeOutlineBtn=document.getElementById('makeOutlineBtn'),makeOutline=document.getElementById('makeOutline');
+  function renderOutline(){
+    const a=CANON.artifacts[makeIds[makePhase]];
+    const ext=a.id==='photography'?'<a class="mk-ext" href="#" data-external><i class="mk-ext-thumb"></i><span>进入摄影子站 →<b>SOON · 总站先行，子站点制作中</b></span></a>':'';
+    makeOutline.innerHTML='<div class="mk-ol-title">OUTLINE / '+a.name+'</div>'+a.outline.map((o,i)=>'<div class="mk-ol-row"><i>'+String(i+1).padStart(2,'0')+'</i><b>'+o[0]+'</b><span>'+o[1]+'</span></div>').join('')+ext;
+  }
+  makeOutlineBtn.addEventListener('click',()=>{const open=makeOutline.classList.toggle('open');makeOutlineBtn.classList.toggle('open',open);makeOutline.setAttribute('aria-hidden',String(!open));if(open)renderOutline()});
+  makeOutline.addEventListener('click',e=>{const x=e.target.closest('[data-external]');if(x){e.preventDefault();e.stopPropagation();const s=x.querySelector('span b');if(s)s.textContent='子站点制作中 · 外链接入后此入口直达';}});
+  /* F1: wheel snap — one notch, one artifact */
+  function snapify(scroller,fracs,shouldSkip){
+    if(reduce)return;
+    let acc=0,accTimer=null,anim=false,settleT=0,capT=0;
+    const max=()=>scroller.scrollHeight-scroller.clientHeight;
+    const progress=()=>max()>0?scroller.scrollTop/max():0;
+    const nearest=()=>{let bi=0,bd=1;fracs.forEach((f,i)=>{const d=Math.abs(progress()-f);if(d<bd){bd=d;bi=i}});return bi};
+    const armSettle=()=>{clearTimeout(settleT);clearTimeout(capT);settleT=setTimeout(()=>{anim=false},140);capT=setTimeout(()=>{anim=false},700)};
+    scroller.addEventListener('wheel',e=>{
+      if(shouldSkip&&shouldSkip(e))return;
+      e.preventDefault();
+      if(anim)return;
+      const dy=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*scroller.clientHeight:e.deltaY;
+      acc+=dy;clearTimeout(accTimer);accTimer=setTimeout(()=>{acc=0},160);
+      if(Math.abs(acc)<36)return;
+      const dir=acc>0?1:-1;acc=0;
+      const ni=Math.max(0,Math.min(fracs.length-1,nearest()+dir));
+      anim=true;scroller.scrollTo({top:max()*fracs[ni],behavior:'smooth'});
+      armSettle();
+    },{passive:false});
+  }
+  snapify(makeScroll,[0,.25,.5,.75,1]);
+
+  /* PLAY: first level = interests as different objects; Games collection only appears after focus. */
+  const curioField=document.getElementById('curioField'),interestFocus=document.getElementById('interestFocus'),focusClose=document.getElementById('focusClose'),gamesCollection=document.getElementById('gamesCollection');let focusedCurio=null,focusClone=null;
+  if(matchMedia('(pointer:fine)').matches&&!reduce){curioField.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;document.querySelectorAll('.curio').forEach(c=>{const d=Number(c.dataset.depth||1);c.style.translate=`${x*23*d}px ${y*17*d}px`})});curioField.addEventListener('pointerleave',()=>document.querySelectorAll('.curio').forEach(c=>c.style.translate=''))}
+  async function openInterest(curio){if(focusedCurio)return;focusedCurio=curio;const key=curio.dataset.interest,d=CANON.interests[key],r=curio.getBoundingClientRect();document.getElementById('focusIndex').textContent=d.index;document.getElementById('focusTitle').textContent=d.title;document.getElementById('focusText').textContent=d.text;document.getElementById('focusEn').textContent=d.en;gamesCollection.classList.toggle('show',key==='games');focusClone=curio.cloneNode(true);focusClone.classList.add('focus-object');focusClone.style.translate='';Object.assign(focusClone.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0'});document.body.appendChild(focusClone);curio.style.visibility='hidden';interestFocus.classList.add('open');interestFocus.setAttribute('aria-hidden','false');const tw=Math.min(innerWidth*.28,330),th=Math.min(innerHeight*.48,440),tl=Math.max(24,innerWidth*.13),tt=(innerHeight-th)/2;if(!reduce)await focusClone.animate([{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',transform:getComputedStyle(curio).transform,opacity:1},{left:tl+'px',top:tt+'px',width:tw+'px',height:th+'px',transform:'none',opacity:.92}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}).finished;else Object.assign(focusClone.style,{left:tl+'px',top:tt+'px',width:tw+'px',height:th+'px'})}
+  async function closeInterest(immediate=false){const c=focusedCurio,cl=focusClone;focusedCurio=null;focusClone=null;if(!c)return;interestFocus.classList.remove('open');interestFocus.setAttribute('aria-hidden','true');if(!cl||immediate||reduce){if(cl)cl.remove();c.style.visibility='';return}const r=c.getBoundingClientRect(),fr=cl.getBoundingClientRect();try{await cl.animate([{left:fr.left+'px',top:fr.top+'px',width:fr.width+'px',height:fr.height+'px',opacity:.92},{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:.55}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}).finished}catch(err){}cl.remove();c.style.visibility=''}
+  document.querySelectorAll('.curio').forEach(c=>c.addEventListener('click',()=>openInterest(c)));focusClose.addEventListener('click',()=>closeInterest());interestFocus.addEventListener('click',e=>{if(e.target===interestFocus)closeInterest()});addEventListener('keydown',e=>{if(e.key==='Escape'&&focusedCurio)closeInterest()});
+
+  /* TRACE: one 3D-ish path, events are encountered by proximity to the playback head. */
+  const traceScroll=document.getElementById('traceScroll'),lifeProgress=document.getElementById('lifeProgress'),lifeBase=document.getElementById('lifeBase'),traceBeacon=document.getElementById('traceBeacon'),traceEvents=[...document.querySelectorAll('.trace-event')];const lifeLen=lifeBase.getTotalLength();lifeProgress.style.strokeDasharray=lifeLen;lifeProgress.style.strokeDashoffset=lifeLen;
+  function traceUpdate(){const p=scrollProgress(traceScroll);debugProgress('trace',p);lifeProgress.style.strokeDashoffset=lifeLen*(1-p);const pt=lifeBase.getPointAtLength(lifeLen*p);traceBeacon.style.left=(pt.x/10)+'%';traceBeacon.style.top=(pt.y/7)+'%';traceEvents.forEach(ev=>{const at=Number(ev.dataset.at),d=Math.abs(p-at),focus=Math.max(0,1-d/.16);ev.style.opacity=.06+focus*.94;ev.style.filter=`blur(${(1-focus)*3.5}px)`;ev.style.transform=`translate3d(${(p-at)*-150}px,${(at-p)*58}px,${-180+focus*180}px) scale(${.78+focus*.22})`});if(!reduce){document.getElementById('lifeSvg').style.transform=`translate3d(${(p-.5)*-36}px,${(.5-p)*20}px,0) scale(${1+p*.025})`}}
+  traceScroll.addEventListener('scroll',traceUpdate,{passive:true});traceUpdate();
+
+  /* Initial hash */
+  const initial=(location.hash||'').slice(1);if(initial&&scenes.has(initial)&&initial!=='portrait'){go(initial,null,true)}else setMeta('portrait');
+})();
+</script>
+</body>
+</html>

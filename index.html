@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ivan Lab — 总入口 / LAUNCH</title>
+<meta name="description" content="Ivan Lab workspace 总入口：正式版、实验室、文档。" />
+<style>
+:root{
+  --bg:#090d12;--ink:#edf2f5;--muted:#7d8a94;--line:rgba(229,238,244,.15);--line-soft:rgba(229,238,244,.075);
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,"Times New Roman",serif;
+  --sans:Inter,"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular",Consolas,Menlo,monospace;
+  --pad:clamp(22px,5vw,72px);
+}
+*{box-sizing:border-box}
+html{scrollbar-color:#3a454e #090d12}
+body::-webkit-scrollbar{width:10px}
+body::-webkit-scrollbar-thumb{background:#2c353d;border-radius:5px}
+body::-webkit-scrollbar-track{background:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 72% 28%,rgba(112,139,158,.14),transparent 36%),var(--bg);color:var(--ink);font-family:var(--sans);padding:clamp(56px,9vh,110px) var(--pad) 60px}
+.brand{font:600 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:#fff;opacity:.85}
+h1{margin:18px 0 10px;font:400 clamp(56px,9vw,150px)/.85 var(--serif);letter-spacing:-.07em}
+h1 em{font-style:italic;color:#c9d6de}
+.lede{max-width:560px;color:#b3bec5;font-size:clamp(13px,1.1vw,16px);line-height:1.75;margin:0 0 8px}
+.lede .en{display:block;margin-top:8px;font:500 8px/1.5 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.section{margin-top:clamp(40px,7vh,72px)}
+.section>.cap{font:500 8px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:12px}
+.section>.cap::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:20px}
+a.card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line-soft);padding:18px 18px 16px;background:rgba(255,255,255,.012);transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s ease,background .3s ease}
+a.card:hover{transform:translateY(-5px);border-color:rgba(229,238,244,.34);background:rgba(255,255,255,.03)}
+.card b{display:block;font:400 clamp(20px,2vw,30px)/1.05 var(--serif);letter-spacing:-.02em}
+.card i{display:block;margin-top:7px;font:500 6.5px/1.5 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.card span{display:block;margin-top:10px;font-size:11.5px;line-height:1.65;color:#93a0a9}
+.card .tag{display:inline-block;margin-top:12px;font:500 6px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#0a0e12;background:#aebfc9;padding:4px 7px;border-radius:2px}
+.card .tag.dim{background:transparent;border:1px solid var(--line-soft);color:var(--muted)}
+.doclist{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px 26px}
+.doclist a{color:#9fb0ba;text-decoration:none;font:500 9px/1.8 var(--mono);letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line-soft);padding-bottom:2px;transition:color .3s ease,border-color .3s ease}
+.doclist a:hover{color:#fff;border-color:rgba(229,238,244,.4)}
+.hint{margin-top:26px;font:500 7.5px/1.8 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#5f6d77}
+footer{margin-top:clamp(48px,8vh,84px);border-top:1px solid var(--line-soft);padding-top:16px;font:500 7.5px/1.7 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#5f6d77;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="brand">IVAN LAB / WORKSPACE LAUNCH</div>
+<h1>总<em>入口</em></h1>
+<p class="lede">从这里打开一切：下面每个卡片都是可直接双击访问的网页。正式版是稳定基线，实验都在实验室里，互不干扰。
+<span class="en">STABLE BASELINE AND EXPERIMENTS LIVE SIDE BY SIDE.</span></p>
+
+<div class="section">
+  <div class="cap">正式版 / STABLE</div>
+  <div class="grid">
+    <a class="card" href="src/index.html"><b>交互式数字肖像 <em style="font-style:italic">V0.4.1</em></b><i>SRC / INDEX.HTML · STABLE BASELINE</i><span>当前正式站点：本体 + 创造 / 身体 / 思考 / 喜好 / 轨迹。稳定基线，实验验证通过前不会改动。</span><span class="tag">STABLE · V0.4.1</span></a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="cap">实验室 / EXPERIMENTS · 均基于 V0.4.1</div>
+  <div class="grid">
+    <a class="card" href="experiments/think/index.html"><b>思考 · 星网图</b><i>THINK 02 · 星网 + 滚一下跳一档</i><span>星空中的主题星图（五域模型最大颗），点主题展开概念；滚轮一下 = 进入下一阶段。</span><span class="tag">EXPERIMENT</span></a>
+    <a class="card" href="experiments/trace/index.html"><b>轨迹 · 生命线</b><i>TRACE 02 · 事件常读 + 点击聚焦</i><span>滚动 = 播放头，滚一下到下一个人生节点；事件不再模糊消失，点事件看公开对象占位。</span><span class="tag">EXPERIMENT</span></a>
+    <a class="card" href="experiments/body/index.html"><b>身体 · 档案钻取</b><i>BODY 02 · 年 → 月 → 日 + 曲线</i><span>身体为主体；右上「身体档案」进入 年份→月份→日期 的曲线与当日记录（全演示数据）。</span><span class="tag">EXPERIMENT</span></a>
+    <a class="card" href="experiments/make/index.html"><b>创造 · 连续变形</b><i>MAKE 02 · 大纲 + 子站入口</i><span>五个作品共享一组物体连续变形；每个作品可点开大纲，摄影作品带子站入口占位。</span><span class="tag">EXPERIMENT</span></a>
+    <a class="card" href="experiments/play/index.html"><b>喜好 · 塔罗扇形</b><i>PLAY 02 · 七张牌扇形布局</i><span>七张塔罗牌（I–VII）摊成扇形，点一张展开它的世界。</span><span class="tag">EXPERIMENT</span></a>
+  </div>
+  <p class="hint">提示 / TIP：实验页滚轮 = 跳档 · URL 加 ?debug=1 显示滚动进度 HUD · ESC 返回上层</p>
+</div>
+
+<div class="section">
+  <div class="cap">文档 / DOCS · 接手与决策</div>
+  <div class="doclist">
+    <a href="docs/HANDOFF.md">HANDOFF · 交接先读</a>
+    <a href="docs/FEEDBACK-2026-09-12.md">FEEDBACK · Ivan 反馈记录</a>
+    <a href="docs/PRODUCT.md">PRODUCT</a>
+    <a href="docs/VISUAL-DIRECTION.md">VISUAL</a>
+    <a href="docs/INTERACTION-QA.md">QA 记录</a>
+    <a href="docs/REGRESSION.md">回归清单</a>
+    <a href="docs/DECISIONS.md">决策 ADR</a>
+    <a href="README.md">README</a>
+    <a href="CHANGELOG.md">CHANGELOG</a>
+  </div>
+</div>
+
+<footer><span>BASELINE V0.4.1 · ARCHIVE 只读 · 本地 GIT</span><span>EXPERIMENTS NOT MERGED · 按验证结果决定合并</span></footer>
+</body>
+</html>
